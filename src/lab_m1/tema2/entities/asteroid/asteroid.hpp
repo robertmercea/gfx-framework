@@ -1,23 +1,21 @@
 #pragma once
 
 #include "glm/ext/vector_float3.hpp"
+#include "tema2/properties/movable_object/movable_object.hpp"
 #include "tema2/properties/renderable/renderable.hpp"
-#include "tema2/properties/world_object/world_object.hpp"
 
 namespace tema2 {
 namespace entities {
 
 using namespace properties;
 
-class Asteroid : public WorldObject, private Renderable {
+class Asteroid : public MovableObject, private Renderable {
 public:
   // constructor with random data
   Asteroid();
   // constructor with set data
   Asteroid(float radius, const glm::vec3 &origin, const glm::vec3 &velocity);
 
-  glm::vec3 getVelocity() const;
-  void setVelocity(const glm::vec3 &velocity);
   void update(float deltaTime);
   void render(const RenderFunction &renderFunc, const RenderContext &ctx) const;
 

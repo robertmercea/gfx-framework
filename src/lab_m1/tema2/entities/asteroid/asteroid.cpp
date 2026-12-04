@@ -1,5 +1,6 @@
 #include "asteroid.hpp"
 #include "glm/common.hpp"
+#include "tema2/properties/movable_object/movable_object.hpp"
 #include "tema2/properties/renderable/renderable.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
 #include "tema2/utils/colors/colors.hpp"
@@ -11,7 +12,7 @@ namespace entities {
 
 Asteroid::Asteroid(float radius, const glm::vec3 &origin,
                    const glm::vec3 &velocity)
-    : WorldObject(radius, true),
+    : MovableObject(velocity, radius, true),
       Renderable("sphere", "VertexColor", utils::colors::ASTEROID_BROWN),
       velocity(velocity) {
   setPosition(origin);
@@ -25,14 +26,6 @@ Asteroid::Asteroid()
 
 void Asteroid::update(float deltaTime) {
   move(deltaTime);
-}
-
-void Asteroid::setVelocity(const glm::vec3 &velocity) {
-  this->velocity = velocity;
-}
-
-glm::vec3 Asteroid::getVelocity() const {
-  return this->velocity;
 }
 
 void Asteroid::move(float deltaTime) {
