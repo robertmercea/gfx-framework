@@ -1,10 +1,10 @@
 #include "asteroid.hpp"
 #include "glm/common.hpp"
-#include "glm/geometric.hpp"
 #include "tema2/properties/renderable/renderable.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
 #include "tema2/utils/colors/colors.hpp"
 #include "tema2/utils/random/random.hpp"
+#include "tema2/utils/world/world.hpp"
 
 namespace tema2 {
 namespace entities {
@@ -36,15 +36,20 @@ glm::vec3 Asteroid::getVelocity() const {
 }
 
 void Asteroid::move(float deltaTime) {
-  // speed := magnitude of velocity
-  auto speed = glm::length(velocity);
-  // https://www.wikihow.com/Find-Direction-of-a-Vector
-  auto direction = glm::sign(glm::atan(velocity.y / velocity.x));
-  // final delta p
-  auto displacement = velocity * speed * direction * deltaTime;
+  glm::vec3 bounds = utils::world::checkBounds(_position);
 
-  // p1 = p0 + delta p
-  setPosition(_position + displacement);
+  // stop ball from going out of bounds
+  if (bounds.x != 0.0f) velocity.x = -std::abs(velocity.x) * bounds.x;
+  if (bounds.y != 0.0f) velocity.y = -std::abs(velocity.y) * bounds.y;
+  if (bounds.z != 0.0f) velocity.z = -std::abs(velocity.z) * bounds.z;
+
+  // avoid position from going out of bounds
+  glm::vec3 clampedPos = glm::clamp(_position,
+                                    utils::world::INFERIOR_LIMIT,
+                                    utils::world::SUPERIOR_LIMIT);
+
+  // p1 = p0 + v * dt
+  setPosition(clampedPos + velocity * deltaTime);
 }
 
 void Asteroid::render(const RenderFunction &renderFunc,

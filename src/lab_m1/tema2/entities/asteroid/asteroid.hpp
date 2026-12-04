@@ -30,6 +30,7 @@ private:
   glm::vec3 velocity;
 
   void move(float deltaTime);
+  void checkWorldLimits();
 
 };
 
