@@ -2,7 +2,7 @@
 #pragma once
 
 #include "components/simple_scene.h"
-#include "tema2/camera/camera.hpp"
+#include "tema2/entities/planet/planet.hpp"
 #include "tema2/entities/spaceship/spaceship.hpp"
 
 namespace m1 {
@@ -33,9 +33,11 @@ private:
   void OnWindowResize(int width, int height) override;
 
   void InitPrimitives();
+  void InitPlanets();
 
 protected:
   entities::Spaceship *spaceship;
+  std::vector<entities::Planet*> planets;
   properties::RenderFunction RenderByName;
   void movePlayerShip();
   void rotatePlayerShip();
