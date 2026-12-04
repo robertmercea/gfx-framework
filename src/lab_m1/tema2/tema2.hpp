@@ -2,6 +2,7 @@
 #pragma once
 
 #include "components/simple_scene.h"
+#include "tema2/entities/asteroid/asteroid.hpp"
 #include "tema2/entities/planet/planet.hpp"
 #include "tema2/entities/spaceship/spaceship.hpp"
 
@@ -34,10 +35,12 @@ private:
 
   void InitPrimitives();
   void InitPlanets();
+  void InitAsteroids();
 
 protected:
   entities::Spaceship *spaceship;
   std::vector<entities::Planet*> planets;
+  std::vector<entities::Asteroid*> asteroids;
   properties::RenderFunction RenderByName;
   void movePlayerShip();
   void rotatePlayerShip();

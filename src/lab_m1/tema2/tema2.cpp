@@ -1,10 +1,14 @@
 #include "tema2.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/vector_float3.hpp"
+#include "glm/geometric.hpp"
+#include "tema2/entities/asteroid/asteroid.hpp"
 #include "tema2/entities/planet/planet.hpp"
 #include "tema2/entities/spaceship/spaceship.hpp"
 #include "tema2/primitives/primitives.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
+#include <cstdio>
+#include <iostream>
 #include <string>
 
 using namespace std;
@@ -32,6 +36,7 @@ void Tema2::Init() {
 
   InitPrimitives();
   InitPlanets();
+  InitAsteroids();
 
   auto camera = GetSceneCamera();
   camera->SetPosition(glm::vec3(0, 2, 3.5f));
@@ -58,6 +63,11 @@ void Tema2::Update(float deltaTimeSeconds) {
   for (const auto &p : planets) {
     p->update(deltaTimeSeconds);
     p->render(RenderByName, defaultContext);
+  }
+
+  for (const auto &a : asteroids) {
+    a->update(deltaTimeSeconds);
+    a->render(RenderByName, defaultContext);
   }
 }
 
@@ -281,4 +291,13 @@ void Tema2::InitPlanets() {
                                       glm::vec3(0.82f, 0.72f, 0.75f), neptune, "VertexColor");
   triton->setOrbitPlane(tritonAxis, -2.3f);
   planets.push_back(triton);
+}
+
+void Tema2::InitAsteroids() {
+  const unsigned int NUM_ASTEROIDS = 50;
+
+  for (int i = 0; i < NUM_ASTEROIDS; i++) {
+    entities::Asteroid *asteroid = new entities::Asteroid();
+    asteroids.push_back(asteroid);
+  }
 }
