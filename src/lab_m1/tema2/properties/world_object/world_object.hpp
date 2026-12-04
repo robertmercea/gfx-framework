@@ -52,6 +52,7 @@ public:
 
   void rotateLocal(const glm::vec3&);
   void rotateGlobal(const glm::vec3&);
+  void rotateAround(const glm::vec3&, const glm::vec3&, bool);
 
   void translate(float translateX, float translateY, float translateZ);
   void translate(const glm::vec3 &offset);

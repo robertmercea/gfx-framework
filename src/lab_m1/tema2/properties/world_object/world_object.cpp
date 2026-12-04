@@ -69,6 +69,20 @@ void WorldObject::rotateGlobal(const glm::vec3 &rotation) {
   _dirty = true;
 }
 
+void WorldObject::rotateAround(const glm::vec3 &pivot,
+                               const glm::vec3 &rotationAngles,
+                               bool rotateOrientation) {
+  glm::quat qY = glm::angleAxis(rotationAngles.y, glm::vec3(0.0f, 1.0f, 0.0f));
+  glm::quat qX = glm::angleAxis(rotationAngles.x, glm::vec3(1.0f, 0.0f, 0.0f));
+  glm::quat qZ = glm::angleAxis(rotationAngles.z, glm::vec3(0.0f, 0.0f, 1.0f));
+  glm::quat rotation = glm::normalize(qY * qX * qZ);
+
+  _position = pivot + (rotation * (_position - pivot));
+  if (rotateOrientation) {
+    _rotation = glm::normalize(rotation * _rotation);
+  }
+  _dirty = true;
+}
 
 void WorldObject::translate(float translateX, float translateY,
                             float translateZ) {
