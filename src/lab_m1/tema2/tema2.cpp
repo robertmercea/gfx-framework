@@ -98,22 +98,7 @@ void Tema2::RenderMesh(Mesh *mesh, Shader *shader,
  */
 
 void Tema2::OnInputUpdate(float deltaTime, int mods) {
-  spaceship->onInputUpdate(window, deltaTime, mods);
-
-  auto camera = GetSceneCamera();
-  const glm::vec3 shipPos = spaceship->getPosition();
-  const glm::vec3 shipUp = spaceship->getUp();
-  const glm::vec3 newCameraPos =
-      shipPos - 10.0f * spaceship->getForward() + 2.5f * shipUp;
-
-  // build view matrix looking at the ship (or slightly ahead of the cockpit),
-  // then invert it to get the camera's world transform
-  glm::mat4 viewMatrix = glm::lookAt(newCameraPos, shipPos, shipUp);
-  glm::mat4 camWorldMatrix = glm::inverse(viewMatrix);
-
-  camera->SetPosition(newCameraPos);
-  camera->SetRotation(glm::quat_cast(camWorldMatrix));
-  camera->Update();
+  UpdateShipAndCamera(deltaTime, mods); 
 }
 
 void Tema2::OnKeyPress(int key, int mods) {}
@@ -300,4 +285,23 @@ void Tema2::InitAsteroids() {
     entities::Asteroid *asteroid = new entities::Asteroid();
     asteroids.push_back(asteroid);
   }
+}
+
+void Tema2::UpdateShipAndCamera(float deltaTime, int mods) {
+  spaceship->onInputUpdate(window, deltaTime, mods);
+
+  auto camera = GetSceneCamera();
+  const glm::vec3 shipPos = spaceship->getPosition();
+  const glm::vec3 shipUp = spaceship->getUp();
+  const glm::vec3 newCameraPos =
+      shipPos - 10.0f * spaceship->getForward() + 2.5f * shipUp;
+
+  // build view matrix looking at the ship (or slightly ahead of the cockpit),
+  // then invert it to get the camera's world transform
+  glm::mat4 viewMatrix = glm::lookAt(newCameraPos, shipPos, shipUp);
+  glm::mat4 camWorldMatrix = glm::inverse(viewMatrix);
+
+  camera->SetPosition(newCameraPos);
+  camera->SetRotation(glm::quat_cast(camWorldMatrix));
+  camera->Update();
 }

@@ -33,9 +33,11 @@ private:
   void OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) override;
   void OnWindowResize(int width, int height) override;
 
+  // == my functions begin here ==
   void InitPrimitives();
   void InitPlanets();
   void InitAsteroids();
+  void UpdateShipAndCamera(float deltaTime, int mods);
 
 protected:
   entities::Spaceship *spaceship;
