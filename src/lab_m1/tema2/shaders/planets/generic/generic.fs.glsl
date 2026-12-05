@@ -63,21 +63,18 @@ float noise3d(in vec3 st) {
 }
 
 void main() {
-    // Extract the planet's uniform scale (radius) from the Model matrix
+    // (hopefully) unique seed per planet
     float planetSeed = length(Model[0].xyz) * 37.0;
 
-    // Derive a unique offset and frequency k in [2.5, 6.5] for this planet
     vec3 off = vec3(
         random1d(planetSeed) * 100,
         random1d(planetSeed + 1) * 100,
         random1d(planetSeed + 2) * 100
     );
-    float k = 2.5 + random1d(planetSeed + 3) * 4.0;
 
-    // Evaluate noise in local space (frag_position) so regions stick to the surface
+    float k = 2.5 + random1d(planetSeed + 3) * 4.0;
     float n = noise3d(k * frag_position + off);
 
-    float seaLevel = 0.52;
     vec3 color1 = vec3(
         random1d(planetSeed + 4.0) * 0.5,
         random1d(planetSeed + 5.0) * 0.5,
