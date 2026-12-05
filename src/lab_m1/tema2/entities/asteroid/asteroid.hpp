@@ -26,8 +26,6 @@ private:
   static constexpr float MIN_ASTEROID_SPEED = 0.05f;
   static constexpr float MAX_ASTEROID_SPEED = 5.00f;
 
-  glm::vec3 velocity;
-
   void move(float deltaTime);
   void checkWorldLimits();
 

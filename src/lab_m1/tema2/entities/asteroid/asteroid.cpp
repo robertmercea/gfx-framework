@@ -7,6 +7,7 @@
 #include "tema2/utils/colors/colors.hpp"
 #include "tema2/utils/random/random.hpp"
 #include "tema2/utils/world/world.hpp"
+#include <iostream>
 
 namespace tema2 {
 namespace entities {
@@ -14,8 +15,7 @@ namespace entities {
 Asteroid::Asteroid(float radius, const glm::vec3 &origin,
                    const glm::vec3 &velocity)
     : MovableObject(velocity, radius, true),
-      Renderable("sphere", "VertexColor", utils::colors::ASTEROID_BROWN),
-      velocity(velocity) {
+      Renderable("sphere", "VertexColor", utils::colors::ASTEROID_BROWN) {
   setPosition(origin);
   setScale(glm::vec3(radius, radius, radius));
 }
@@ -33,9 +33,9 @@ void Asteroid::move(float deltaTime) {
   glm::vec3 bounds = utils::world::checkBounds(_position);
 
   // stop ball from going out of bounds
-  if (bounds.x != 0.0f) velocity.x = -std::abs(velocity.x) * bounds.x;
-  if (bounds.y != 0.0f) velocity.y = -std::abs(velocity.y) * bounds.y;
-  if (bounds.z != 0.0f) velocity.z = -std::abs(velocity.z) * bounds.z;
+  if (bounds.x != 0.0f) _velocity.x = -std::abs(_velocity.x) * bounds.x;
+  if (bounds.y != 0.0f) _velocity.y = -std::abs(_velocity.y) * bounds.y;
+  if (bounds.z != 0.0f) _velocity.z = -std::abs(_velocity.z) * bounds.z;
 
   // avoid position from going out of bounds
   glm::vec3 clampedPos = glm::clamp(_position,
@@ -43,7 +43,7 @@ void Asteroid::move(float deltaTime) {
                                     utils::world::SUPERIOR_LIMIT);
 
   // p1 = p0 + v * dt
-  setPosition(clampedPos + velocity * deltaTime);
+  setPosition(clampedPos + _velocity * deltaTime);
 }
 
 void Asteroid::render(const RenderFunction &renderFunc,
@@ -53,7 +53,7 @@ void Asteroid::render(const RenderFunction &renderFunc,
 
 void Asteroid::handleCollision(const WorldObject &other) {
   // get the other's component that caused the collision
-  const auto collisionComponent = getCollisionObject(other);
+  const auto collisionComponent = getCollisionObject(&other);
   if (!collisionComponent) return;
 
   // C1 - C2
