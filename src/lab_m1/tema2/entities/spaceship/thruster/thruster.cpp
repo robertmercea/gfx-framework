@@ -8,7 +8,7 @@ namespace spaceship {
 Thruster::Thruster(const std::string &meshName, const std::string &shaderName,
                    const glm::vec3 &color, float hitboxRadius, float radius,
                    float height)
-    : WorldObject(hitboxRadius, true),
+    : WorldObject(hitboxRadius, true, "spaceship_thruster"),
       Renderable(meshName, shaderName, color) {
   setScale(glm::vec3(radius, height, radius));
   // point cone tip (+Y) forward (-Z) so the circular base faces the rear (+Z)

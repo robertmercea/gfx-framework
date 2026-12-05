@@ -8,7 +8,7 @@ namespace spaceship {
 
 Cockpit::Cockpit(const std::string &meshName, const std::string &shaderName,
                  const glm::vec3 &color, float radius)
-    : WorldObject(radius, true), Renderable(meshName, shaderName, color) {
+    : WorldObject(radius, true, "spaceship_cockpit"), Renderable(meshName, shaderName, color) {
   setScale(glm::vec3(radius));
 }
 

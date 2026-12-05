@@ -32,9 +32,12 @@ protected:
   // Hierarchical sub-components (e.g., ship parts, planet moons)
   std::vector<WorldObject *> _components;
 
+  // Name
+  std::string _name;
+
 public:
   explicit WorldObject(float boundingRadius = 1.0f,
-                       bool collisionEnabled = true);
+                       bool collisionEnabled = true, const std::string &name = "???");
   virtual ~WorldObject() = default;
 
   // --- Transform ---
@@ -78,6 +81,10 @@ public:
   // --- Hierarchy ---
   const std::vector<WorldObject *> &getComponents() const;
   void addComponent(WorldObject *component);
+
+  // --- Name ---
+  const std::string &getName() const;
+  void setName(std::string newName);
 
   // --- Rendering ---
   virtual void render(const RenderFunction &renderFunc, const RenderContext &ctx) const = 0;

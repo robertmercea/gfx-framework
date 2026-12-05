@@ -9,7 +9,7 @@ namespace spaceship {
 Body::Body(const std::string &meshName, const std::string &shaderName,
            const glm::vec3 &color, float hitboxRadius, float width,
            float height, float depth)
-    : WorldObject(hitboxRadius, true), Renderable(meshName, shaderName, color) {
+    : WorldObject(hitboxRadius, true, "spaceship_body"), Renderable(meshName, shaderName, color) {
 
   setScale(glm::vec3(width, height, depth));
 }

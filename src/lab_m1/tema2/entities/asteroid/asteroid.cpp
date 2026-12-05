@@ -7,14 +7,15 @@
 #include "tema2/utils/colors/colors.hpp"
 #include "tema2/utils/random/random.hpp"
 #include "tema2/utils/world/world.hpp"
-#include <iostream>
 
 namespace tema2 {
 namespace entities {
 
+unsigned int Asteroid::asteroidCount = 0;
+
 Asteroid::Asteroid(float radius, const glm::vec3 &origin,
                    const glm::vec3 &velocity)
-    : MovableObject(velocity, radius, true),
+    : MovableObject(velocity, radius, true, "asteroid" + std::to_string(asteroidCount++)),
       Renderable("sphere", "VertexColor", utils::colors::ASTEROID_BROWN) {
   setPosition(origin);
   setScale(glm::vec3(radius, radius, radius));
@@ -70,7 +71,7 @@ void Asteroid::handleCollision(const WorldObject &other) {
   float marginOfError = std::max(intersectionLength * 0.05f, 0.1f);
 
   // move self away in the opposite direction of the collision
-  setPosition(getPosition() - collisionDirection * (intersectionLength + marginOfError));
+  // setPosition(getPosition() - collisionDirection * (intersectionLength + marginOfError));
 
   // fancily ricochet away from the object
   setVelocity(glm::length(getVelocity()) * -collisionDirection);

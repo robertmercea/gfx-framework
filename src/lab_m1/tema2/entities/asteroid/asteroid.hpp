@@ -25,6 +25,7 @@ private:
   static constexpr float MAX_ASTEROID_RADIUS = 1.50f;
   static constexpr float MIN_ASTEROID_SPEED = 0.05f;
   static constexpr float MAX_ASTEROID_SPEED = 5.00f;
+  static unsigned int asteroidCount;
 
   void move(float deltaTime);
   void checkWorldLimits();

@@ -9,7 +9,7 @@ namespace spaceship {
 Wing::Wing(const std::string &meshName, const std::string &shaderName,
            const glm::vec3 &color, float hitboxRadius, float length,
            float height)
-    : WorldObject(hitboxRadius, true), Renderable(meshName, shaderName, color) {
+    : WorldObject(hitboxRadius, true, "spaceship_wing"), Renderable(meshName, shaderName, color) {
 
   setScale(glm::vec3(height, length, length));
 }

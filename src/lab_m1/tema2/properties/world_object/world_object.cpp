@@ -7,10 +7,10 @@
 namespace tema2 {
 namespace properties {
 
-WorldObject::WorldObject(float boundingRadius, bool collisionEnabled)
+WorldObject::WorldObject(float boundingRadius, bool collisionEnabled, const std::string &name)
     : _modelMatrix(1.0f), _scale(1.0f, 1.0f, 1.0f), _position(0.0f, 0.0f, 0.0f),
       _rotation(1, 0, 0, 0), _dirty(true), _boundingRadius(boundingRadius),
-      _collisionEnabled(collisionEnabled) {}
+      _collisionEnabled(collisionEnabled), _name(name) {}
 
 // --- Transform ---
 
@@ -234,6 +234,15 @@ void WorldObject::addComponent(WorldObject *component) {
   if (component) {
     _components.push_back(component);
   }
+}
+
+// --- Name ---
+const std::string &WorldObject::getName() const {
+  return _name;
+}
+
+void WorldObject::setName(std::string newName) {
+  _name = newName;
 }
 
 } // namespace properties

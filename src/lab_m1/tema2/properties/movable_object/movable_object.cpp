@@ -6,8 +6,8 @@ namespace tema2 {
 namespace properties {
 
 MovableObject::MovableObject(const glm::vec3 &velocity, float hitboxRadius,
-                 bool collisionsEnabled)
-    : WorldObject(hitboxRadius, collisionsEnabled), _velocity(velocity) {}
+                 bool collisionsEnabled, const std::string &name)
+    : WorldObject(hitboxRadius, collisionsEnabled, name), _velocity(velocity) {}
 
 void MovableObject::move(float deltaTime) {
   glm::vec3 bounds = utils::world::checkBounds(_position);

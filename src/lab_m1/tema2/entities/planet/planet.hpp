@@ -10,8 +10,8 @@ using namespace properties;
 
 class Planet : public WorldObject, private Renderable {
 public:
-  Planet(float radius, const glm::vec3 &origin, const glm::vec3 &color = glm::vec3(1, 1, 1));
-  Planet(float radius, const glm::vec3 &origin, const glm::vec3 &color, const Planet *primaryPlanet, const std::string &shaderName);
+  Planet(float radius, const glm::vec3 &origin, const std::string &name, const glm::vec3 &color = glm::vec3(1, 1, 1));
+  Planet(float radius, const glm::vec3 &origin, const std::string &name, const glm::vec3 &color, const Planet *primaryPlanet, const std::string &shaderName);
 
   void setOrbitVelocity(float velocity);
   void setOrbitPlane(const glm::vec3 &axis, float velocity);

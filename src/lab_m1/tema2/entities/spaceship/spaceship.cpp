@@ -106,7 +106,8 @@ void Spaceship::handleCollision(const WorldObject &other) {
   setPosition(getPosition() - collisionDirection * (intersectionLength + marginOfError));
 
   // deal damage
-  damage(5.0f);
+  float damageAmount = getDamageAmount(other);
+  damage(damageAmount);
   invincibilityTime = INVINCIBILITY_DEFAULT_TIME;
 }
 
@@ -162,9 +163,9 @@ void Spaceship::update(float deltaTime) {
 }
 
 void Spaceship::damage(float amount) {
-  if (!canTakeDamage || invincibilityTime > 0) return;
+  if (!canTakeDamage || invincibilityTime > 0 || amount <= 0.0f) return;
 
-  std::cout << "received damage :(\n";
+  std::cout << "received " << amount << " damage :(\n";
   canTakeDamage = false;
   health = std::max(health - amount, 0.0f);
 
@@ -174,6 +175,24 @@ void Spaceship::damage(float amount) {
 }
 
 float Spaceship::getDamageAmount(const WorldObject &object) const {
+  const auto objName = object.getName();
+
+  if (objName == "sun") {
+    return SUN_DAMAGE;
+  }
+
+  if (objName.find("asteroid") != std::string::npos) {
+    return ASTEROID_DAMAGE;
+  }
+
+  if (objName.find("boid") != std::string::npos) {
+    return BOID_DAMAGE;
+  }
+
+  if (objName.find("planet") != std::string::npos) {
+    return PLANET_DAMAGE;
+  }
+
   return 0;
 }
 

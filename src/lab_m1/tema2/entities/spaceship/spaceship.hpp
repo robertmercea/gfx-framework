@@ -47,6 +47,10 @@ public:
   // durability
   static constexpr float MAX_HEALTH = 100.0f;
   static constexpr float INVINCIBILITY_DEFAULT_TIME = 0.10f; // in seconds
+  static constexpr float SUN_DAMAGE = 20.0f;
+  static constexpr float ASTEROID_DAMAGE = 10.0f;
+  static constexpr float PLANET_DAMAGE = 15.0f;
+  static constexpr float BOID_DAMAGE = 5.0f;
 
   Spaceship();
   ~Spaceship() override;

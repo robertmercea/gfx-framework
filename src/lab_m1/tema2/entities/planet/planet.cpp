@@ -4,9 +4,9 @@
 namespace tema2 {
 namespace entities {
 
-Planet::Planet(float radius, const glm::vec3 &origin, const glm::vec3 &color,
+Planet::Planet(float radius, const glm::vec3 &origin, const std::string &name, const glm::vec3 &color,
                const Planet *primaryPlanet, const std::string &shaderName)
-    : WorldObject(radius, true),
+    : WorldObject(radius, true, name),
       Renderable("sphere", shaderName, color),
       primaryPlanet(primaryPlanet),
       orbitVelocity(0.0f),
@@ -20,8 +20,8 @@ Planet::Planet(float radius, const glm::vec3 &origin, const glm::vec3 &color,
     initialOffset = origin - primaryPlanet->getPosition();
   }
 }
-Planet::Planet(float radius, const glm::vec3 &origin, const glm::vec3 &color)
-    : Planet(radius, origin, color, nullptr, "VertexColor") {}
+Planet::Planet(float radius, const glm::vec3 &origin, const std::string &name, const glm::vec3 &color)
+    : Planet(radius, origin, name, color, nullptr, "VertexColor") {}
 
 void Planet::setOrbitVelocity(float velocity) { orbitVelocity = velocity; }
 

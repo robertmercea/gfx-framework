@@ -8,7 +8,7 @@ namespace properties {
 
 class MovableObject : public WorldObject {
 public:
-  MovableObject(const glm::vec3 &velocity, float hitboxRadius, bool collisionsEnabled);
+  MovableObject(const glm::vec3 &velocity, float hitboxRadius, bool collisionsEnabled, const std::string &name);
 
   void move(float deltaTime);
   glm::vec3 getVelocity() const;
