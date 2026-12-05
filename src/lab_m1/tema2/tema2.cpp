@@ -1,16 +1,17 @@
 #include "tema2.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
-#include "glm/ext/quaternion_geometric.hpp"
 #include "glm/ext/vector_float3.hpp"
 #include "glm/geometric.hpp"
 #include "tema2/entities/asteroid/asteroid.hpp"
+#include "tema2/entities/particle/particle.hpp"
 #include "tema2/entities/planet/planet.hpp"
 #include "tema2/entities/projectile/projectile.hpp"
 #include "tema2/entities/spaceship/spaceship.hpp"
 #include "tema2/primitives/primitives.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
+#include "tema2/utils/random/random.hpp"
+#include "tema2/utils/versors/versors.hpp"
 #include <algorithm>
-#include <iostream>
 #include <string>
 
 using namespace std;
@@ -76,40 +77,12 @@ void Tema2::Update(float deltaTimeSeconds) {
   }
 
   // asteroid and projectile collision
-  if (!projectiles.empty()) {
-    for (int i = 0; i < projectiles.size() - 1; i++) {
-      for (int j = 0; j < asteroids.size(); j++) {
-        entities::Projectile *p = projectiles[i];
-        entities::Asteroid *a = asteroids[j];
-
-        if (p->getCollisionObject(a) != nullptr) {
-          projectiles.erase(projectiles.begin() + i);
-          asteroids.erase(asteroids.begin() + j);
-          objects.erase(std::find(objects.begin(), objects.end(), a));
-          delete p;
-          delete a;
-        }
-      }
-    }
-  }
 
   spaceship->render(RenderByName, defaultContext);
   spaceship->update(deltaTimeSeconds);
 
-  for (const auto &p : planets) {
-    p->update(deltaTimeSeconds);
-    p->render(RenderByName, defaultContext);
-  }
-
-  for (const auto &a : asteroids) {
-    a->update(deltaTimeSeconds);
-    a->render(RenderByName, defaultContext);
-  }
-
-  for (const auto &p : projectiles) {
-    p->update(deltaTimeSeconds);
-    p->render(RenderByName, defaultContext);
-  }
+  RenderScene(deltaTimeSeconds, defaultContext);
+  ExplodeAsteroids();
 }
 
 void Tema2::FrameEnd() {
@@ -426,3 +399,81 @@ void Tema2::InitCustomShaders() {
         shaders[shader->GetName()] = shader;
     }
 }
+
+void Tema2::GenerateParticleExplosion(const glm::vec3 &origin) {
+  for (int i = 0; i < 100; i++) {
+    const glm::vec3 velocity = glm::vec3(
+      utils::random::randomFloat(-6.0f, 6.0f),
+      utils::random::randomFloat(-6.0f, 6.0f),
+      utils::random::randomFloat(-6.0f, 6.0f)
+    );
+    entities::Particle *p = new entities:: Particle(origin, utils::versors::Y, velocity);
+    particles.push_back(p);
+  }
+}
+
+void Tema2::CleanupFaded() {
+  for (int i = 0; i < particles.size(); i++) {
+    auto &p = particles[i];
+    if (p->isFaded()) {
+      particles.erase(particles.begin() + i);
+    }
+  }
+
+  /*
+  for (int i = 0; i < asteroids.size(); i++) {
+    auto &p = asteroids[i];
+    if (p->isFaded()) {
+      asteroids.erase(asteroids.begin() + i);
+    }
+  }
+  */
+}
+
+void Tema2::ExplodeAsteroids() {
+  if (projectiles.empty()) return;
+
+  for (int i = 0; i < projectiles.size(); i++) {
+    entities::Projectile *p = projectiles[i];
+    for (int j = 0; j < asteroids.size(); j++) {
+      entities::Asteroid *a = asteroids[j];
+
+      if (p->getCollisionObject(a) != nullptr) {
+        GenerateParticleExplosion(a->getPosition());
+        projectiles.erase(projectiles.begin() + i);
+        asteroids.erase(asteroids.begin() + j);
+        objects.erase(std::find(objects.begin(), objects.end(), a));
+        delete p;
+        delete a;
+        break;
+      }
+    }
+  }
+}
+
+void Tema2::RenderScene(float deltaTime, properties::RenderContext ctx) {
+  for (const auto &p : planets) {
+    p->update(deltaTime);
+    p->render(RenderByName, ctx);
+  }
+
+  for (const auto &a : asteroids) {
+    a->update(deltaTime);
+    a->render(RenderByName, ctx);
+  }
+
+  if (!projectiles.empty()) {
+    for (const auto &p : projectiles) {
+      p->update(deltaTime);
+      p->render(RenderByName, ctx);
+    }
+  }
+
+  if (!particles.empty()) {
+    for (const auto &p : particles) {
+      p->update(deltaTime);
+      p->render(RenderByName, ctx);
+    }
+  }
+}
+

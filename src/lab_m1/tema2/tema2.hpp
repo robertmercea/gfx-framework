@@ -3,6 +3,7 @@
 
 #include "components/simple_scene.h"
 #include "tema2/entities/asteroid/asteroid.hpp"
+#include "tema2/entities/particle/particle.hpp"
 #include "tema2/entities/planet/planet.hpp"
 #include "tema2/entities/projectile/projectile.hpp"
 #include "tema2/entities/spaceship/spaceship.hpp"
@@ -41,16 +42,19 @@ private:
   void InitAsteroids();
   void InitCustomShaders();
   void UpdateShipAndCamera(float deltaTime, int mods);
+  void ExplodeAsteroids();
+  void RenderScene(float deltaTime, properties::RenderContext ctx);
+  void GenerateParticleExplosion(const glm::vec3 &origin);
+  void CleanupFaded();
 
 protected:
   entities::Spaceship *spaceship;
   std::vector<entities::Planet*> planets;
   std::vector<entities::Asteroid*> asteroids;
   std::vector<entities::Projectile*> projectiles;
+  std::vector<entities::Particle*> particles;
   std::vector<entities::WorldObject*> objects;
   properties::RenderFunction RenderByName;
-  void movePlayerShip();
-  void rotatePlayerShip();
 
 };
 } // namespace m1
