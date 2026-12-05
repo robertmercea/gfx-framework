@@ -1,5 +1,6 @@
 #include "asteroid.hpp"
 #include "glm/common.hpp"
+#include "glm/geometric.hpp"
 #include "tema2/properties/movable_object/movable_object.hpp"
 #include "tema2/properties/renderable/renderable.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
@@ -49,6 +50,32 @@ void Asteroid::render(const RenderFunction &renderFunc,
                       const RenderContext &ctx) const {
   renderFunc(_meshName, _shaderName, ctx.parentMatrix * getModelMatrix());
 }
+
+void Asteroid::handleCollision(const WorldObject &other) {
+  // get the other's component that caused the collision
+  const auto collisionComponent = getCollisionObject(other);
+  if (!collisionComponent) return;
+
+  // C1 - C2
+  glm::vec3 collisionVector = collisionComponent->getPosition() - this->getPosition();
+  // versor of C1 - C2
+  glm::vec3 collisionDirection = glm::normalize(collisionVector);
+
+  // r1 /\ r2 = r1 + r2 - ||C1 - C2||
+  float intersectionLength = this->getBoundingRadius() +
+                             collisionComponent->getBoundingRadius() -
+                             glm::length(collisionVector);
+
+  // because fuck floating point math
+  float marginOfError = std::max(intersectionLength * 0.05f, 0.1f);
+
+  // move self away in the opposite direction of the collision
+  setPosition(getPosition() - collisionDirection * (intersectionLength + marginOfError));
+
+  // fancily ricochet away from the object
+  setVelocity(glm::length(getVelocity()) * -collisionDirection);
+}
+
 
 } // namespace entities
 } // namespace tema2

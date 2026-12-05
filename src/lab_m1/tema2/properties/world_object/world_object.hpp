@@ -52,7 +52,7 @@ public:
 
   void rotateLocal(const glm::vec3&);
   void rotateGlobal(const glm::vec3&);
-  void rotateAround(const glm::vec3&, const glm::vec3&, bool);
+  void applyParentRotation(const glm::vec3 &pivot, const glm::quat &worldDelta);
 
   void translate(float translateX, float translateY, float translateZ);
   void translate(const glm::vec3 &offset);
@@ -72,7 +72,8 @@ public:
   bool isCollisionEnabled() const;
   void setCollisionEnabled(bool enabled);
 
-  virtual bool collidesWith(const WorldObject &other) const;
+  virtual const WorldObject *getCollisionObject(const WorldObject &other) const;
+  virtual void handleCollision(const WorldObject &other);
 
   // --- Hierarchy ---
   const std::vector<WorldObject *> &getComponents() const;

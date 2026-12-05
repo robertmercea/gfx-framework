@@ -11,7 +11,7 @@ using namespace properties;
 class Spaceship : public WorldObject {
 public:
   // body
-  static constexpr float BODY_HITBOX_RADIUS = 2.2f;
+  static constexpr float BODY_HITBOX_RADIUS = 1.1f;
   static constexpr float BODY_WIDTH = 1.0f;
   static constexpr float BODY_HEIGHT = 1.0f;
   static constexpr float BODY_DEPTH = 2.4f;
@@ -23,8 +23,8 @@ public:
   static constexpr float COCKPIT_ROTATION_X = -M_PI_2;
 
   // wing
-  static constexpr float WING_LENGTH = 1.3f; // l (chord along Z & cross-section)
-  static constexpr float WING_HEIGHT = 0.5f; // h (thickness along Y after ±90° Z rotation)
+  static constexpr float WING_LENGTH = 1.3f;
+  static constexpr float WING_HEIGHT = 0.5f;
   static constexpr float WING_OFFSET_X =
       BODY_WIDTH * 0.5f + (WING_LENGTH * 1.7320508f) / 6.0f;
   static constexpr float WING_OFFSET_Y = 0.05f;
@@ -44,6 +44,9 @@ public:
   static constexpr float ROTATION_SPEED = 0.005f;
   static constexpr float ROLL_MULTIPLIER = 300.0f;
 
+  // durability
+  static constexpr float MAX_HEALTH = 100.0f;
+
   Spaceship();
   ~Spaceship() override;
 
@@ -51,8 +54,7 @@ public:
   Spaceship &operator=(const Spaceship &) = delete;
 
   void render(const RenderFunction &renderFunc, const RenderContext &ctx) const override;
-  const glm::vec3 &getCollisionCenter() const override;
-  bool collidesWith(const WorldObject &other) const override;
+  void handleCollision(const WorldObject &other) override;
 
   void onInputUpdate(const WindowObject *window, float deltaTime, int mods);
   void onMouseMove(const WindowObject *window, int mouseX, int mouseY, int deltaX,
@@ -63,6 +65,7 @@ private:
   WorldObject *body;
   WorldObject *leftWing, *rightWing;
   WorldObject *leftThruster, *rightThruster;
+  float health = MAX_HEALTH;
 };
 
 } // namespace entities

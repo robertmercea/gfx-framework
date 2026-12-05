@@ -24,14 +24,14 @@ Spaceship::Spaceship() : WorldObject(0.0f, true) {
   cockpit->setRotation(glm::vec3(COCKPIT_ROTATION_X, 0, 0));
 
   leftWing = new spaceship::Wing("prism", "VertexColor",
-                                 glm::vec3(0.85f, 0.25f, 0.25f), WING_LENGTH,
+                                 glm::vec3(0.85f, 0.25f, 0.25f), WING_LENGTH * 0.5f,
                                  WING_LENGTH, WING_HEIGHT);
   leftWing->setPosition(
       glm::vec3(-WING_OFFSET_X, WING_OFFSET_Y, WING_OFFSET_Z));
   leftWing->setRotation(glm::vec3(0, 0, LEFT_WING_ROTATION_Z));
 
   rightWing = new spaceship::Wing("prism", "VertexColor",
-                                  glm::vec3(0.85f, 0.25f, 0.25f), WING_LENGTH,
+                                  glm::vec3(0.85f, 0.25f, 0.25f), WING_LENGTH * 0.5f,
                                   WING_LENGTH, WING_HEIGHT);
   rightWing->setPosition(
       glm::vec3(WING_OFFSET_X, WING_OFFSET_Y, WING_OFFSET_Z));
@@ -75,31 +75,31 @@ void Spaceship::render(const RenderFunction &renderFunc,
   childCtx.parentMatrix = shipMatrix;
 
   for (const WorldObject *part : _components) {
-    part->render(renderFunc, childCtx);
+    part->render(renderFunc, ctx);
   }
 }
 
-const glm::vec3 &Spaceship::getCollisionCenter() const {
-  return body->getCollisionCenter();
-}
+void Spaceship::handleCollision(const WorldObject &other) {
+  // get the part that actually collided
+  const auto collisionComponent = getCollisionObject(other);
+  if (!collisionComponent) return;
 
-bool Spaceship::collidesWith(const WorldObject &other) const {
-  if (!_collisionEnabled || !other.isCollisionEnabled()) {
-    return false;
-  }
+  // C1 - C2
+  glm::vec3 collisionVector = other.getPosition() - collisionComponent->getPosition();
+  // versor of C1 - C2
+  glm::vec3 collisionDirection = glm::normalize(collisionVector);
 
-  for (const WorldObject *part : _components) {
-    if (!part->isCollisionEnabled())
-      continue;
 
-    for (const WorldObject *otherPart : other.getComponents()) {
-      if (part->collidesWith(*otherPart)) {
-        return true;
-      }
-    }
-  }
+  // r1 /\ r2 = r1 + r2 - ||C1 - C2||
+  float intersectionLength = collisionComponent->getBoundingRadius() +
+                             other.getBoundingRadius() -
+                             glm::length(collisionVector);
 
-  return false;
+  // because fuck floating point math
+  float marginOfError = intersectionLength * 0.01f;
+
+  // move self away in the opposite direction of the collision
+  setPosition(getPosition() - collisionDirection * (intersectionLength + marginOfError));
 }
 
 void Spaceship::onInputUpdate(const WindowObject *window, float deltaTime,

@@ -17,7 +17,8 @@ public:
   Asteroid(float radius, const glm::vec3 &origin, const glm::vec3 &velocity);
 
   void update(float deltaTime);
-  void render(const RenderFunction &renderFunc, const RenderContext &ctx) const;
+  void render(const RenderFunction &renderFunc, const RenderContext &ctx) const override;
+  void handleCollision(const WorldObject &other) override;
 
 private:
   static constexpr float MIN_ASTEROID_RADIUS = 0.25f;
