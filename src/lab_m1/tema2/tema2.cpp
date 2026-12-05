@@ -1,12 +1,15 @@
 #include "tema2.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/quaternion_geometric.hpp"
 #include "glm/ext/vector_float3.hpp"
 #include "glm/geometric.hpp"
 #include "tema2/entities/asteroid/asteroid.hpp"
 #include "tema2/entities/planet/planet.hpp"
+#include "tema2/entities/projectile/projectile.hpp"
 #include "tema2/entities/spaceship/spaceship.hpp"
 #include "tema2/primitives/primitives.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
+#include <algorithm>
 #include <iostream>
 #include <string>
 
@@ -59,6 +62,7 @@ void Tema2::Update(float deltaTimeSeconds) {
   properties::RenderContext defaultContext;
   defaultContext.parentMatrix = glm::mat4(1.0f);
 
+  // spaceship, asteroid and planet collision
   for (int i = 0; i < objects.size() - 1; i++) {
     for (int j = i + 1; j < objects.size(); j++) {
       const auto &o1 = objects[i];
@@ -68,6 +72,24 @@ void Tema2::Update(float deltaTimeSeconds) {
       // else, they will invoke their internal collision handlers
       o1->handleCollision(*o2);
       o2->handleCollision(*o1);
+    }
+  }
+
+  // asteroid and projectile collision
+  if (!projectiles.empty()) {
+    for (int i = 0; i < projectiles.size() - 1; i++) {
+      for (int j = 0; j < asteroids.size(); j++) {
+        entities::Projectile *p = projectiles[i];
+        entities::Asteroid *a = asteroids[j];
+
+        if (p->getCollisionObject(a) != nullptr) {
+          projectiles.erase(projectiles.begin() + i);
+          asteroids.erase(asteroids.begin() + j);
+          objects.erase(std::find(objects.begin(), objects.end(), a));
+          delete p;
+          delete a;
+        }
+      }
     }
   }
 
@@ -82,6 +104,11 @@ void Tema2::Update(float deltaTimeSeconds) {
   for (const auto &a : asteroids) {
     a->update(deltaTimeSeconds);
     a->render(RenderByName, defaultContext);
+  }
+
+  for (const auto &p : projectiles) {
+    p->update(deltaTimeSeconds);
+    p->render(RenderByName, defaultContext);
   }
 }
 
@@ -115,7 +142,17 @@ void Tema2::OnInputUpdate(float deltaTime, int mods) {
   UpdateShipAndCamera(deltaTime, mods); 
 }
 
-void Tema2::OnKeyPress(int key, int mods) {}
+void Tema2::OnKeyPress(int key, int mods) {
+  if (key == GLFW_KEY_SPACE) {
+    auto shipPos = spaceship->getPosition();
+    auto shipDir = spaceship->getForward();
+    auto up = spaceship->getUp();
+    auto projOrigin = shipPos + shipDir * 2.50f;
+
+    entities::Projectile *projectile = new entities::Projectile(projOrigin, up, shipDir * 20.0f);
+    projectiles.push_back(projectile);
+  }
+}
 
 void Tema2::OnKeyRelease(int key, int mods) {}
 

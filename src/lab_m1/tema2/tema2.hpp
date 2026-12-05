@@ -4,6 +4,7 @@
 #include "components/simple_scene.h"
 #include "tema2/entities/asteroid/asteroid.hpp"
 #include "tema2/entities/planet/planet.hpp"
+#include "tema2/entities/projectile/projectile.hpp"
 #include "tema2/entities/spaceship/spaceship.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
 
@@ -45,6 +46,7 @@ protected:
   entities::Spaceship *spaceship;
   std::vector<entities::Planet*> planets;
   std::vector<entities::Asteroid*> asteroids;
+  std::vector<entities::Projectile*> projectiles;
   std::vector<entities::WorldObject*> objects;
   properties::RenderFunction RenderByName;
   void movePlayerShip();
