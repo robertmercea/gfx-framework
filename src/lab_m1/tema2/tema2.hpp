@@ -37,6 +37,7 @@ private:
   void InitPrimitives();
   void InitPlanets();
   void InitAsteroids();
+  void InitCustomShaders();
   void UpdateShipAndCamera(float deltaTime, int mods);
 
 protected:

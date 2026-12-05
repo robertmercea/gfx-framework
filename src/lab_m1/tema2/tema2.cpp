@@ -1,4 +1,5 @@
 #include "tema2.hpp"
+#include "core/managers/resource_path.h"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/vector_float3.hpp"
 #include "glm/geometric.hpp"
@@ -35,6 +36,7 @@ void Tema2::Init() {
   };
 
   InitPrimitives();
+  InitCustomShaders();
   InitPlanets();
   InitAsteroids();
 
@@ -152,106 +154,106 @@ void Tema2:: InitPrimitives() {
 void Tema2::InitPlanets() {
   // Sun (center of system)
   auto *sun = new entities::Planet(8.0f, glm::vec3(5.0f, 7.0f, 2.0f),
-                                   glm::vec3(1.0f, 0.8f, 0.1f), nullptr, "VertexColor");
+                                   glm::vec3(1.0f, 0.8f, 0.1f), nullptr, "Sun");
   planets.push_back(sun);
 
   const glm::vec3 sunPos = sun->getPosition();
 
   // Mercury + Mariner
   auto *mercury = new entities::Planet(0.8f, sunPos + glm::vec3(14.0f, 0.0f, 0.0f),
-                                       glm::vec3(0.65f, 0.62f, 0.6f), sun, "VertexColor");
+                                       glm::vec3(0.65f, 0.62f, 0.6f), sun, "Mercury");
   mercury->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 1.2f);
   planets.push_back(mercury);
 
   glm::vec3 marinerAxis = glm::normalize(glm::vec3(0.5f, 0.85f, 0.0f));
   glm::vec3 marinerOffset = glm::vec3(0.0f, 0.0f, 2.0f);
   auto *mariner = new entities::Planet(0.2f, mercury->getPosition() + marinerOffset,
-                                       glm::vec3(0.8f, 0.8f, 0.8f), mercury, "VertexColor");
+                                       glm::vec3(0.8f, 0.8f, 0.8f), mercury, "GenericPlanet");
   mariner->setOrbitPlane(marinerAxis, 3.5f);
   planets.push_back(mariner);
 
   // Venus + Neith (historical hypothetical moon of Venus)
   auto *venus = new entities::Planet(1.4f, sunPos + glm::vec3(22.0f, 0.0f, 0.0f),
-                                     glm::vec3(0.9f, 0.75f, 0.45f), sun, "VertexColor");
+                                     glm::vec3(0.9f, 0.75f, 0.45f), sun, "GenericPlanet");
   venus->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.95f);
   planets.push_back(venus);
 
   glm::vec3 neithAxis = glm::normalize(glm::vec3(0.0f, 0.9f, 0.4f));
   glm::vec3 neithOffset = glm::vec3(2.5f, 0.0f, 0.0f);
   auto *neith = new entities::Planet(0.25f, venus->getPosition() + neithOffset,
-                                     glm::vec3(0.85f, 0.8f, 0.7f), venus, "VertexColor");
+                                     glm::vec3(0.85f, 0.8f, 0.7f), venus, "GenericPlanet");
   neith->setOrbitPlane(neithAxis, 3.0f);
   planets.push_back(neith);
 
   // Earth + Moon
   auto *earth = new entities::Planet(1.6f, sunPos + glm::vec3(32.0f, 0.0f, 0.0f),
-                                     glm::vec3(0.2f, 0.5f, 0.95f), sun, "VertexColor");
+                                     glm::vec3(0.2f, 0.5f, 0.95f), sun, "Earth");
   earth->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.75f);
   planets.push_back(earth);
 
   glm::vec3 moonAxis = glm::normalize(glm::vec3(0.09f, 0.996f, 0.0f));
   glm::vec3 moonOffset = glm::vec3(0.0f, 0.0f, 3.0f);
   auto *moon = new entities::Planet(0.42f, earth->getPosition() + moonOffset,
-                                    glm::vec3(0.8f, 0.8f, 0.82f), earth, "VertexColor");
+                                    glm::vec3(0.8f, 0.8f, 0.82f), earth, "GenericPlanet");
   moon->setOrbitPlane(moonAxis, 2.8f);
   planets.push_back(moon);
 
   // Mars + Phobos & Deimos
   auto *mars = new entities::Planet(1.2f, sunPos + glm::vec3(42.0f, 0.0f, 0.0f),
-                                    glm::vec3(0.88f, 0.32f, 0.2f), sun, "VertexColor");
+                                    glm::vec3(0.88f, 0.32f, 0.2f), sun, "GenericPlanet");
   mars->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.6f);
   planets.push_back(mars);
 
   glm::vec3 phobosAxis = glm::normalize(glm::vec3(0.15f, 0.98f, 0.0f));
   glm::vec3 phobosOffset = glm::vec3(0.0f, 0.0f, 2.2f);
   auto *phobos = new entities::Planet(0.22f, mars->getPosition() + phobosOffset,
-                                      glm::vec3(0.6f, 0.55f, 0.5f), mars, "VertexColor");
+                                      glm::vec3(0.6f, 0.55f, 0.5f), mars, "GenericPlanet");
   phobos->setOrbitPlane(phobosAxis, 3.4f);
   planets.push_back(phobos);
 
   glm::vec3 deimosAxis = glm::normalize(glm::vec3(0.0f, 0.95f, -0.3f));
   glm::vec3 deimosOffset = glm::vec3(3.3f, 0.0f, 0.0f);
   auto *deimos = new entities::Planet(0.18f, mars->getPosition() + deimosOffset,
-                                      glm::vec3(0.7f, 0.65f, 0.6f), mars, "VertexColor");
+                                      glm::vec3(0.7f, 0.65f, 0.6f), mars, "GenericPlanet");
   deimos->setOrbitPlane(deimosAxis, 2.4f);
   planets.push_back(deimos);
 
   // Jupiter + Io & Europa
   auto *jupiter = new entities::Planet(3.6f, sunPos + glm::vec3(58.0f, 0.0f, 0.0f),
-                                       glm::vec3(0.85f, 0.65f, 0.45f), sun, "VertexColor");
+                                       glm::vec3(0.85f, 0.65f, 0.45f), sun, "GenericPlanet");
   jupiter->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.4f);
   planets.push_back(jupiter);
 
   glm::vec3 ioAxis = glm::normalize(glm::vec3(0.0f, 1.0f, 0.0f));
   glm::vec3 ioOffset = glm::vec3(5.2f, 0.0f, 0.0f);
   auto *io = new entities::Planet(0.45f, jupiter->getPosition() + ioOffset,
-                                  glm::vec3(0.95f, 0.85f, 0.25f), jupiter, "VertexColor");
+                                  glm::vec3(0.95f, 0.85f, 0.25f), jupiter, "GenericPlanet");
   io->setOrbitPlane(ioAxis, 2.6f);
   planets.push_back(io);
 
   glm::vec3 europaAxis = glm::normalize(glm::vec3(0.2f, 0.98f, 0.0f));
   glm::vec3 europaOffset = glm::vec3(0.0f, 0.0f, 7.0f);
   auto *europa = new entities::Planet(0.4f, jupiter->getPosition() + europaOffset,
-                                      glm::vec3(0.85f, 0.82f, 0.78f), jupiter, "VertexColor");
+                                      glm::vec3(0.85f, 0.82f, 0.78f), jupiter, "GenericPlanet");
   europa->setOrbitPlane(europaAxis, 2.0f);
   planets.push_back(europa);
 
   // Saturn + Titan
   auto *saturn = new entities::Planet(3.0f, sunPos + glm::vec3(76.0f, 0.0f, 0.0f),
-                                      glm::vec3(0.92f, 0.82f, 0.55f), sun, "VertexColor");
+                                      glm::vec3(0.92f, 0.82f, 0.55f), sun, "GenericPlanet");
   saturn->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.3f);
   planets.push_back(saturn);
 
   glm::vec3 titanAxis = glm::normalize(glm::vec3(0.0f, 0.9f, 0.43f));
   glm::vec3 titanOffset = glm::vec3(5.2f, 0.0f, 0.0f);
   auto *titan = new entities::Planet(0.55f, saturn->getPosition() + titanOffset,
-                                     glm::vec3(0.9f, 0.65f, 0.3f), saturn, "VertexColor");
+                                     glm::vec3(0.9f, 0.65f, 0.3f), saturn, "GenericPlanet");
   titan->setOrbitPlane(titanAxis, 2.1f);
   planets.push_back(titan);
 
   // Uranus + Titania
   auto *uranus = new entities::Planet(2.2f, sunPos + glm::vec3(92.0f, 0.0f, 0.0f),
-                                      glm::vec3(0.45f, 0.85f, 0.92f), sun, "VertexColor");
+                                      glm::vec3(0.45f, 0.85f, 0.92f), sun, "GenericPlanet");
   uranus->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.22f);
   planets.push_back(uranus);
 
@@ -259,13 +261,13 @@ void Tema2::InitPlanets() {
   glm::vec3 titaniaAxis = glm::normalize(glm::vec3(0.99f, -0.14f, 0.0f));
   glm::vec3 titaniaOffset = glm::vec3(0.0f, 0.0f, 3.8f);
   auto *titania = new entities::Planet(0.38f, uranus->getPosition() + titaniaOffset,
-                                       glm::vec3(0.75f, 0.78f, 0.8f), uranus, "VertexColor");
+                                       glm::vec3(0.75f, 0.78f, 0.8f), uranus, "GenericPlanet");
   titania->setOrbitPlane(titaniaAxis, 2.2f);
   planets.push_back(titania);
 
   // Neptune + Triton
   auto *neptune = new entities::Planet(2.1f, sunPos + glm::vec3(106.0f, 0.0f, 0.0f),
-                                       glm::vec3(0.22f, 0.35f, 0.88f), sun, "VertexColor");
+                                       glm::vec3(0.22f, 0.35f, 0.88f), sun, "GenericPlanet");
   neptune->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.16f);
   planets.push_back(neptune);
 
@@ -273,7 +275,7 @@ void Tema2::InitPlanets() {
   glm::vec3 tritonAxis = glm::normalize(glm::vec3(0.4f, 0.91f, 0.0f));
   glm::vec3 tritonOffset = glm::vec3(0.0f, 0.0f, 3.6f);
   auto *triton = new entities::Planet(0.42f, neptune->getPosition() + tritonOffset,
-                                      glm::vec3(0.82f, 0.72f, 0.75f), neptune, "VertexColor");
+                                      glm::vec3(0.82f, 0.72f, 0.75f), neptune, "GenericPlanet");
   triton->setOrbitPlane(tritonAxis, -2.3f);
   planets.push_back(triton);
 }
@@ -304,4 +306,54 @@ void Tema2::UpdateShipAndCamera(float deltaTime, int mods) {
   camera->SetPosition(newCameraPos);
   camera->SetRotation(glm::quat_cast(camWorldMatrix));
   camera->Update();
+}
+
+void Tema2::InitCustomShaders() {
+    {
+        Shader *shader = new Shader("Sun");
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "planets", "sun", "sun.vs.glsl"),
+                          GL_VERTEX_SHADER);
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "planets", "sun", "sun.fs.glsl"),
+                          GL_FRAGMENT_SHADER);
+        shader->CreateAndLink();
+        shaders[shader->GetName()] = shader;
+    }
+
+    {
+        Shader *shader = new Shader("Mercury");
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "planets", "mercury", "mercury.vs.glsl"),
+                          GL_VERTEX_SHADER);
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "planets", "mercury", "mercury.fs.glsl"),
+                          GL_FRAGMENT_SHADER);
+        shader->CreateAndLink();
+        shaders[shader->GetName()] = shader;
+    }
+
+    {
+        Shader *shader = new Shader("Earth");
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "planets", "earth", "earth.vs.glsl"),
+                          GL_VERTEX_SHADER);
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "planets", "earth", "earth.fs.glsl"),
+                          GL_FRAGMENT_SHADER);
+        shader->CreateAndLink();
+        shaders[shader->GetName()] = shader;
+    }
+
+    {
+        Shader *shader = new Shader("GenericPlanet");
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "planets", "generic", "generic.vs.glsl"),
+                          GL_VERTEX_SHADER);
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "planets", "generic", "generic.fs.glsl"),
+                          GL_FRAGMENT_SHADER);
+        shader->CreateAndLink();
+        shaders[shader->GetName()] = shader;
+    }
 }
