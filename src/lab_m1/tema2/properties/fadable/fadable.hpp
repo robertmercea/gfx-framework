@@ -9,8 +9,10 @@ public:
 
   void fade(float deltaTime);
   void startFading();
+  void startFading(float ttl);
   bool isFaded() const;
-  float getFade() const;
+  float getRelativeFade() const;
+  float getAbsoluteFade() const;
 protected:
   float _timeToLive = DEFAULT_TIME_TO_LIVE;
   bool _isFading = false;

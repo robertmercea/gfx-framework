@@ -39,7 +39,7 @@ void Particle::render(const RenderFunction &renderFunc,
 void Particle::update(float deltaTime) {
   move(deltaTime);
   fade(deltaTime);
-  setScale(_initialScale * getFade());
+  setScale(_initialScale * getRelativeFade());
 }
 
 } // namespace entities
