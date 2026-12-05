@@ -5,6 +5,7 @@
 #include "tema2/entities/asteroid/asteroid.hpp"
 #include "tema2/entities/planet/planet.hpp"
 #include "tema2/entities/spaceship/spaceship.hpp"
+#include "tema2/properties/world_object/world_object.hpp"
 
 namespace m1 {
 using namespace tema2;
@@ -44,6 +45,7 @@ protected:
   entities::Spaceship *spaceship;
   std::vector<entities::Planet*> planets;
   std::vector<entities::Asteroid*> asteroids;
+  std::vector<entities::WorldObject*> objects;
   properties::RenderFunction RenderByName;
   void movePlayerShip();
   void rotatePlayerShip();
