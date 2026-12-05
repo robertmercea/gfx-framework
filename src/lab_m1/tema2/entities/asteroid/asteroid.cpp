@@ -1,12 +1,10 @@
 #include "asteroid.hpp"
-#include "glm/common.hpp"
 #include "glm/geometric.hpp"
 #include "tema2/properties/movable_object/movable_object.hpp"
 #include "tema2/properties/renderable/renderable.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
 #include "tema2/utils/colors/colors.hpp"
 #include "tema2/utils/random/random.hpp"
-#include "tema2/utils/world/world.hpp"
 
 namespace tema2 {
 namespace entities {
@@ -28,23 +26,6 @@ Asteroid::Asteroid()
 
 void Asteroid::update(float deltaTime) {
   move(deltaTime);
-}
-
-void Asteroid::move(float deltaTime) {
-  glm::vec3 bounds = utils::world::checkBounds(_position);
-
-  // stop ball from going out of bounds
-  if (bounds.x != 0.0f) _velocity.x = -std::abs(_velocity.x) * bounds.x;
-  if (bounds.y != 0.0f) _velocity.y = -std::abs(_velocity.y) * bounds.y;
-  if (bounds.z != 0.0f) _velocity.z = -std::abs(_velocity.z) * bounds.z;
-
-  // avoid position from going out of bounds
-  glm::vec3 clampedPos = glm::clamp(_position,
-                                    utils::world::INFERIOR_LIMIT,
-                                    utils::world::SUPERIOR_LIMIT);
-
-  // p1 = p0 + v * dt
-  setPosition(clampedPos + _velocity * deltaTime);
 }
 
 void Asteroid::render(const RenderFunction &renderFunc,
