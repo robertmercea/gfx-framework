@@ -83,6 +83,7 @@ void Tema2::Update(float deltaTimeSeconds) {
 
   RenderScene(deltaTimeSeconds, defaultContext);
   ExplodeAsteroids();
+  CleanupFaded();
 }
 
 void Tema2::FrameEnd() {
@@ -417,6 +418,13 @@ void Tema2::CleanupFaded() {
     auto &p = particles[i];
     if (p->isFaded()) {
       particles.erase(particles.begin() + i);
+    }
+  }
+
+  for (int i = 0; i < projectiles.size(); i++) {
+    auto &p = projectiles[i];
+    if (p->isFaded()) {
+      projectiles.erase(projectiles.begin() + i);
     }
   }
 
