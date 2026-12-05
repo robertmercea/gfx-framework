@@ -72,6 +72,7 @@ void Tema2::Update(float deltaTimeSeconds) {
   }
 
   spaceship->render(RenderByName, defaultContext);
+  spaceship->update(deltaTimeSeconds);
 
   for (const auto &p : planets) {
     p->update(deltaTimeSeconds);

@@ -46,6 +46,7 @@ public:
 
   // durability
   static constexpr float MAX_HEALTH = 100.0f;
+  static constexpr float INVINCIBILITY_DEFAULT_TIME = 0.10f; // in seconds
 
   Spaceship();
   ~Spaceship() override;
@@ -59,6 +60,7 @@ public:
   void onInputUpdate(const WindowObject *window, float deltaTime, int mods);
   void onMouseMove(const WindowObject *window, int mouseX, int mouseY, int deltaX,
                    int deltaY);
+  void update(float deltaTime);
 
 private:
   WorldObject *cockpit;
@@ -66,6 +68,11 @@ private:
   WorldObject *leftWing, *rightWing;
   WorldObject *leftThruster, *rightThruster;
   float health = MAX_HEALTH;
+  float invincibilityTime = 0.0f;
+  bool canTakeDamage = true;
+
+  void damage(float amount);
+  float getDamageAmount(const WorldObject &object) const;
 };
 
 } // namespace entities

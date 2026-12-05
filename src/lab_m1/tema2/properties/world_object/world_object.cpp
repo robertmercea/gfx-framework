@@ -172,22 +172,22 @@ void WorldObject::setCollisionEnabled(bool enabled) {
   _collisionEnabled = enabled;
 }
 
-const WorldObject *WorldObject::getCollisionObject(const WorldObject &other) const {
-  if (!isCollisionEnabled() || !other.isCollisionEnabled()) {
+const WorldObject *WorldObject::getCollisionObject(const WorldObject *other) const {
+  if (!isCollisionEnabled() || !other->isCollisionEnabled()) {
     return nullptr;
   }
 
-  const auto &otherComponents = other.getComponents();
+  const auto &otherComponents = other->getComponents();
   const auto &thisComponents = this->getComponents();
 
   if (otherComponents.empty() && thisComponents.empty()) {
     // primitive collision
-    const float radiusSum = this->getBoundingRadius() + other.getBoundingRadius();
-    const glm::vec3 diff = getCollisionCenter() - other.getCollisionCenter();
+    const float radiusSum = this->getBoundingRadius() + other->getBoundingRadius();
+    const glm::vec3 diff = getCollisionCenter() - other->getCollisionCenter();
 
     bool isCollision = glm::dot(diff, diff) <= (radiusSum * radiusSum);
     
-    return isCollision ? this : nullptr;
+    return isCollision ? other : nullptr;
   }
 
   if (!otherComponents.empty() && thisComponents.empty()) {
@@ -195,7 +195,7 @@ const WorldObject *WorldObject::getCollisionObject(const WorldObject &other) con
     for (const auto &c : otherComponents) {
       if (!c->isCollisionEnabled()) continue;
 
-      if (c->getCollisionObject(*this)) return this;
+      if (c->getCollisionObject(this)) return c;
     }
   }
 
@@ -215,7 +215,7 @@ const WorldObject *WorldObject::getCollisionObject(const WorldObject &other) con
     for (const auto &co : otherComponents) {
       if (!co->isCollisionEnabled()) continue;
 
-      if (ct->getCollisionObject(*co)) return ct;
+      if (ct->getCollisionObject(co)) return ct;
     }
   }
 

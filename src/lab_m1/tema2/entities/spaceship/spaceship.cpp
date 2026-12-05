@@ -6,6 +6,7 @@
 #include "tema2/entities/spaceship/thruster/thruster.hpp"
 #include "tema2/entities/spaceship/wing/wing.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
+#include <iostream>
 
 namespace tema2 {
 namespace entities {
@@ -81,8 +82,11 @@ void Spaceship::render(const RenderFunction &renderFunc,
 
 void Spaceship::handleCollision(const WorldObject &other) {
   // get the part that actually collided
-  const auto collisionComponent = getCollisionObject(other);
-  if (!collisionComponent) return;
+  const auto collisionComponent = getCollisionObject(&other);
+  if (!collisionComponent) {
+    canTakeDamage = invincibilityTime <= 0.0f;
+    return;
+  }
 
   // C1 - C2
   glm::vec3 collisionVector = other.getPosition() - collisionComponent->getPosition();
@@ -100,6 +104,10 @@ void Spaceship::handleCollision(const WorldObject &other) {
 
   // move self away in the opposite direction of the collision
   setPosition(getPosition() - collisionDirection * (intersectionLength + marginOfError));
+
+  // deal damage
+  damage(5.0f);
+  invincibilityTime = INVINCIBILITY_DEFAULT_TIME;
 }
 
 void Spaceship::onInputUpdate(const WindowObject *window, float deltaTime,
@@ -147,6 +155,26 @@ void Spaceship::onMouseMove(const WindowObject *window, int mouseX, int mouseY,
                             int deltaX, int deltaY) {
   rotateLocal(
       glm::vec3(-deltaY * ROTATION_SPEED, -deltaX * ROTATION_SPEED, 0.0f));
+}
+
+void Spaceship::update(float deltaTime) {
+  invincibilityTime = std::max(invincibilityTime - deltaTime, 0.0f);
+}
+
+void Spaceship::damage(float amount) {
+  if (!canTakeDamage || invincibilityTime > 0) return;
+
+  std::cout << "received damage :(\n";
+  canTakeDamage = false;
+  health = std::max(health - amount, 0.0f);
+
+  if (health <= 0) {
+    std::cout << "spaceship died!!\n";
+  }
+}
+
+float Spaceship::getDamageAmount(const WorldObject &object) const {
+  return 0;
 }
 
 } // namespace entities

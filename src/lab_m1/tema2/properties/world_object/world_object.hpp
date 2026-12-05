@@ -72,7 +72,7 @@ public:
   bool isCollisionEnabled() const;
   void setCollisionEnabled(bool enabled);
 
-  virtual const WorldObject *getCollisionObject(const WorldObject &other) const;
+  virtual const WorldObject *getCollisionObject(const WorldObject *other) const;
   virtual void handleCollision(const WorldObject &other);
 
   // --- Hierarchy ---
