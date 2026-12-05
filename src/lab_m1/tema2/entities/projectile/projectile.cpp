@@ -32,6 +32,8 @@ Projectile::Projectile(const glm::vec3 &origin, const glm::vec3 &up,
       glm::angleAxis(static_cast<float>(-M_PI_2), utils::versors::Y);
   _rotation = glm::normalize(_rotation * correction);
   _dirty = true;
+
+  startFading(PROJECTILE_TTL);
 }
 
 void Projectile::render(const RenderFunction &renderFunc,
@@ -39,7 +41,10 @@ void Projectile::render(const RenderFunction &renderFunc,
   renderFunc(_meshName, _shaderName, ctx.parentMatrix * getModelMatrix());
 }
 
-void Projectile::update(float deltaTime) { move(deltaTime); }
+void Projectile::update(float deltaTime) {
+  move(deltaTime);
+  fade(deltaTime);
+}
 
 } // namespace entities
 } // namespace tema2
