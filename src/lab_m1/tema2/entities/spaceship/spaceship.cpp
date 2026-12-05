@@ -165,7 +165,6 @@ void Spaceship::update(float deltaTime) {
 void Spaceship::damage(float amount) {
   if (!canTakeDamage || invincibilityTime > 0 || amount <= 0.0f) return;
 
-  std::cout << "received " << amount << " damage :(\n";
   canTakeDamage = false;
   health = std::max(health - amount, 0.0f);
 
