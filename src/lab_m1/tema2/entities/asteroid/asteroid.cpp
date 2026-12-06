@@ -14,7 +14,7 @@ unsigned int Asteroid::asteroidCount = 0;
 Asteroid::Asteroid(float radius, const glm::vec3 &origin,
                    const glm::vec3 &velocity)
     : MovableObject(velocity, radius, true, "asteroid" + std::to_string(asteroidCount++)),
-      Renderable("sphere", "VertexColor", utils::colors::ASTEROID_BROWN) {
+      Renderable("sphere", "AsteroidShape" + std::to_string(1 + asteroidCount % 3), utils::colors::ASTEROID_BROWN) {
   setPosition(origin);
   setScale(glm::vec3(radius, radius, radius));
 }

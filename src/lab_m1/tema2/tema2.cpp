@@ -443,6 +443,42 @@ void Tema2::InitCustomShaders() {
         shader->CreateAndLink();
         shaders[shader->GetName()] = shader;
     }
+
+    {
+        Shader *shader = new Shader("AsteroidShape1");
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "asteroids", "shape1", "shape1.vs.glsl"),
+                          GL_VERTEX_SHADER);
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "asteroids", "shape1", "shape1.fs.glsl"),
+                          GL_FRAGMENT_SHADER);
+        shader->CreateAndLink();
+        shaders[shader->GetName()] = shader;
+    }
+
+    {
+        Shader *shader = new Shader("AsteroidShape2");
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "asteroids", "shape2", "shape2.vs.glsl"),
+                          GL_VERTEX_SHADER);
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "asteroids", "shape2", "shape2.fs.glsl"),
+                          GL_FRAGMENT_SHADER);
+        shader->CreateAndLink();
+        shaders[shader->GetName()] = shader;
+    }
+
+    {
+        Shader *shader = new Shader("AsteroidShape3");
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "asteroids", "shape3", "shape3.vs.glsl"),
+                          GL_VERTEX_SHADER);
+        shader->AddShader(PATH_JOIN(window->props.selfDir, "src",
+                                    "lab_m1", "tema2", "shaders", "asteroids", "shape3", "shape3.fs.glsl"),
+                          GL_FRAGMENT_SHADER);
+        shader->CreateAndLink();
+        shaders[shader->GetName()] = shader;
+    }
 }
 
 void Tema2::GenerateParticleExplosion(const glm::vec3 &origin) {
