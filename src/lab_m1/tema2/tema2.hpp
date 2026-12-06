@@ -42,7 +42,7 @@ private:
   void InitAsteroids();
   void InitCustomShaders();
   void UpdateShipAndCamera(float deltaTime, int mods);
-  void ExplodeAsteroids();
+  void HandleProjectileCollisions();
   void RenderScene(float deltaTime, properties::RenderContext ctx);
   void GenerateParticleExplosion(const glm::vec3 &origin);
   void CleanupFaded();

@@ -89,7 +89,7 @@ void Tema2::Update(float deltaTimeSeconds) {
   }
 
   RenderScene(deltaTimeSeconds, defaultContext);
-  ExplodeAsteroids();
+  HandleProjectileCollisions();
   CleanupFaded();
 }
 
@@ -459,9 +459,10 @@ void Tema2::CleanupFaded() {
   */
 }
 
-void Tema2::ExplodeAsteroids() {
+void Tema2::HandleProjectileCollisions() {
   if (projectiles.empty()) return;
 
+  // asteroid collisions
   for (int i = 0; i < projectiles.size(); i++) {
     entities::Projectile *p = projectiles[i];
     for (int j = 0; j < asteroids.size(); j++) {
@@ -474,6 +475,21 @@ void Tema2::ExplodeAsteroids() {
         objects.erase(std::find(objects.begin(), objects.end(), a));
         delete p;
         delete a;
+        break;
+      }
+    }
+  }
+
+  // planet collisions
+  for (int i = 0; i < projectiles.size(); i++) {
+    entities::Projectile *p = projectiles[i];
+
+    for (int j = 0; j < planets.size(); j++) {
+      entities::Planet *a = planets[j];
+
+      if (p->getCollisionObject(a) != nullptr) {
+        projectiles.erase(projectiles.begin() + i);
+        delete p;
         break;
       }
     }
