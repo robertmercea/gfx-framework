@@ -65,6 +65,8 @@ public:
   void onMouseMove(const WindowObject *window, int mouseX, int mouseY, int deltaX,
                    int deltaY);
   void update(float deltaTime);
+  bool isDead();
+  void revive();
 
 private:
   WorldObject *cockpit;

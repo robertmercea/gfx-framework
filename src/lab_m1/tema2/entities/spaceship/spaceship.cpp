@@ -195,5 +195,13 @@ float Spaceship::getDamageAmount(const WorldObject &object) const {
   return 0;
 }
 
+bool Spaceship::isDead() {
+  return health <= 0.0f;
+}
+
+void Spaceship::revive() {
+  health = MAX_HEALTH;
+}
+
 } // namespace entities
 } // namespace tema2
