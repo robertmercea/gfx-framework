@@ -3,6 +3,7 @@
 #include "glm/ext/vector_float3.hpp"
 #include "glm/geometric.hpp"
 #include "tema2/entities/asteroid/asteroid.hpp"
+#include "tema2/entities/healthbar/healthbar.hpp"
 #include "tema2/entities/particle/particle.hpp"
 #include "tema2/entities/planet/planet.hpp"
 #include "tema2/entities/projectile/projectile.hpp"
@@ -11,9 +12,10 @@
 #include "tema2/properties/world_object/world_object.hpp"
 #include "tema2/utils/random/random.hpp"
 #include "tema2/utils/versors/versors.hpp"
+#include "tema2/utils/colors/colors.hpp"
 #include <algorithm>
-#include <iostream>
 #include <string>
+#include "components/transform.h"
 
 using namespace std;
 using namespace m1;
@@ -48,6 +50,8 @@ void Tema2::Init() {
 
   spaceship = new entities::Spaceship();
   objects.push_back(spaceship);
+
+  healthbar = new entities::Healthbar();
 }
 
 void Tema2::FrameStart() {
@@ -76,6 +80,10 @@ void Tema2::Update(float deltaTimeSeconds) {
       o2->handleCollision(*o1);
     }
   }
+
+  RenderHealthbar(defaultContext);
+  healthbar->render(RenderByName, defaultContext);
+  healthbar->setHealth(spaceship->getHealth());
 
   if (!isSpectatorMode) {
     spaceship->render(RenderByName, defaultContext);
@@ -123,7 +131,10 @@ void Tema2::OnInputUpdate(float deltaTime, int mods) {
   if (isSpectatorMode) {
     CustomCameraUpdate(deltaTime, mods);
   } else {
+    properties::RenderContext defaultContext;
+    defaultContext.parentMatrix = glm::mat4(1.0f);
     UpdateShipAndCamera(deltaTime, mods); 
+    RenderHealthbar(defaultContext);
   }
 }
 
@@ -167,6 +178,18 @@ void Tema2:: InitPrimitives() {
 {
   Mesh *mesh = primitives::createParallelepiped(
       "parallelepiped", 1.0f, 1.0f, 1.0f, glm::vec3(0.75f, 0.75f, 0.82f));
+  meshes[mesh->GetMeshID()] = mesh;
+}
+
+{
+  Mesh *mesh = primitives::createParallelepiped(
+      "parallelepiped_green", 1.0f, 1.0f, 1.0f, utils::colors::GREEN);
+  meshes[mesh->GetMeshID()] = mesh;
+}
+
+{
+  Mesh *mesh = primitives::createParallelepiped(
+      "parallelepiped_gray", 1.0f, 1.0f, 1.0f, utils::colors::DARK_GRAY);
   meshes[mesh->GetMeshID()] = mesh;
 }
 
@@ -555,3 +578,19 @@ void Tema2::CustomCameraOnMouseMove(int mouseX, int mouseY, int deltaX, int delt
   camera->Update();
 }
 
+void Tema2::RenderHealthbar(const properties::RenderContext &ctx) {
+  if (isSpectatorMode) return;
+
+  float currentWidth = healthbar->getScale().x;
+  float leftAnchorOffset = (entities::Healthbar::MAX_WIDTH - currentWidth) * 0.5f;
+
+  // Local offset in camera space (-Z is forward in front of the lens)
+  healthbar->setPosition(glm::vec3(-0.85f - leftAnchorOffset, 0.65f, -1.5f));
+
+  properties::RenderContext hudCtx = ctx;
+  hudCtx.parentMatrix = glm::inverse(GetSceneCamera()->GetViewMatrix());
+
+  glDisable(GL_DEPTH_TEST);
+  healthbar->render(RenderByName, hudCtx);
+  glEnable(GL_DEPTH_TEST);
+}

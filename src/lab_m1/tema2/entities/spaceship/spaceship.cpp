@@ -203,5 +203,9 @@ void Spaceship::revive() {
   health = MAX_HEALTH;
 }
 
+float Spaceship::getHealth() const {
+  return health;
+}
+
 } // namespace entities
 } // namespace tema2

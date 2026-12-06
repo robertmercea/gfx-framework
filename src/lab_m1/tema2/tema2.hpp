@@ -3,6 +3,7 @@
 
 #include "components/simple_scene.h"
 #include "tema2/entities/asteroid/asteroid.hpp"
+#include "tema2/entities/healthbar/healthbar.hpp"
 #include "tema2/entities/particle/particle.hpp"
 #include "tema2/entities/planet/planet.hpp"
 #include "tema2/entities/projectile/projectile.hpp"
@@ -48,10 +49,12 @@ private:
   void CleanupFaded();
   void CustomCameraUpdate(float deltaTime, int mods);
   void CustomCameraOnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY);
+  void RenderHealthbar(const properties::RenderContext &ctx);
 
 protected:
   bool isSpectatorMode = false;
   entities::Spaceship *spaceship;
+  entities::Healthbar *healthbar;
   std::vector<entities::Planet*> planets;
   std::vector<entities::Asteroid*> asteroids;
   std::vector<entities::Projectile*> projectiles;

@@ -67,6 +67,7 @@ public:
   void update(float deltaTime);
   bool isDead();
   void revive();
+  float getHealth() const;
 
 private:
   WorldObject *cockpit;
