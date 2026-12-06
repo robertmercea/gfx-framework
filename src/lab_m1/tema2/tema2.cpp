@@ -3,6 +3,7 @@
 #include "glm/ext/vector_float3.hpp"
 #include "glm/geometric.hpp"
 #include "tema2/entities/asteroid/asteroid.hpp"
+#include "tema2/entities/boid/boid.hpp"
 #include "tema2/entities/healthbar/healthbar.hpp"
 #include "tema2/entities/particle/particle.hpp"
 #include "tema2/entities/planet/planet.hpp"
@@ -15,7 +16,6 @@
 #include "tema2/utils/colors/colors.hpp"
 #include <algorithm>
 #include <string>
-#include "components/transform.h"
 
 using namespace std;
 using namespace m1;
@@ -44,6 +44,7 @@ void Tema2::Init() {
   InitCustomShaders();
   InitPlanets();
   InitAsteroids();
+  InitBoids();
 
   auto camera = GetSceneCamera();
   camera->SetPosition(glm::vec3(0, 2, 3.5f));
@@ -376,6 +377,26 @@ void Tema2::InitAsteroids() {
   }
 }
 
+void Tema2::InitBoids() {
+  const unsigned int NUM_BOIDS = 10;
+
+  for (unsigned int i = 0; i < NUM_BOIDS; i++) {
+    glm::vec3 origin = utils::random::randomPosition();
+
+    glm::vec3 dir = glm::normalize(glm::vec3(
+        utils::random::randomFloat(-1.0f, 1.0f),
+        utils::random::randomFloat(-1.0f, 1.0f),
+        utils::random::randomFloat(-1.0f, 1.0f)));
+
+    float speed = utils::random::randomFloat(4.0f, 10.0f);
+    glm::vec3 velocity = dir * speed;
+
+    entities::Boid *boid = new entities::Boid(origin, velocity);
+    boids.push_back(boid);
+    objects.push_back(boid);
+  }
+}
+
 void Tema2::UpdateShipAndCamera(float deltaTime, int mods) {
   spaceship->onInputUpdate(window, deltaTime, mods);
 
@@ -507,6 +528,13 @@ void Tema2::CleanupFaded() {
       projectiles.erase(projectiles.begin() + i);
     }
   }
+  
+  for (int i = 0; i < boids.size(); i++) {
+    auto &b = boids[i];
+    if (b->isFaded()) {
+      boids.erase(boids.begin() + i);
+    }
+  }
 
   /*
   for (int i = 0; i < asteroids.size(); i++) {
@@ -553,6 +581,24 @@ void Tema2::HandleProjectileCollisions() {
       }
     }
   }
+
+  // boid collisions
+  for (int i = 0; i < projectiles.size(); i++) {
+    entities::Projectile *p = projectiles[i];
+    for (int j = 0; j < boids.size(); j++) {
+      entities::Boid *a = boids[j];
+
+      if (p->getCollisionObject(a) != nullptr) {
+        GenerateParticleExplosion(a->getPosition());
+        projectiles.erase(projectiles.begin() + i);
+        boids.erase(boids.begin() + j);
+        objects.erase(std::find(objects.begin(), objects.end(), a));
+        delete p;
+        delete a;
+        break;
+      }
+    }
+  }
 }
 
 void Tema2::RenderScene(float deltaTime, properties::RenderContext ctx) {
@@ -578,6 +624,11 @@ void Tema2::RenderScene(float deltaTime, properties::RenderContext ctx) {
       p->update(deltaTime);
       p->render(RenderByName, ctx);
     }
+  }
+
+  for (const auto &b : boids) {
+    b->update(deltaTime);
+    b->render(RenderByName, ctx);
   }
 }
 

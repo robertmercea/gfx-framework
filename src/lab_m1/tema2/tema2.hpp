@@ -3,6 +3,7 @@
 
 #include "components/simple_scene.h"
 #include "tema2/entities/asteroid/asteroid.hpp"
+#include "tema2/entities/boid/boid.hpp"
 #include "tema2/entities/healthbar/healthbar.hpp"
 #include "tema2/entities/particle/particle.hpp"
 #include "tema2/entities/planet/planet.hpp"
@@ -42,6 +43,7 @@ private:
   void InitPlanets();
   void InitAsteroids();
   void InitCustomShaders();
+  void InitBoids();
   void UpdateShipAndCamera(float deltaTime, int mods);
   void HandleProjectileCollisions();
   void RenderScene(float deltaTime, properties::RenderContext ctx);
@@ -59,6 +61,7 @@ protected:
   std::vector<entities::Asteroid*> asteroids;
   std::vector<entities::Projectile*> projectiles;
   std::vector<entities::Particle*> particles;
+  std::vector<entities::Boid*> boids;
   std::vector<entities::WorldObject*> objects;
   properties::RenderFunction RenderByName;
 

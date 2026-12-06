@@ -16,8 +16,8 @@ public:
 
 private:
   static constexpr float PROJECTILE_HEIGHT = 0.25f;
-  static constexpr float PROJECTILE_WIDTH  = 1.00f;
-  static constexpr float PROJECTILE_DEPTH  = 0.10f;
+  static constexpr float PROJECTILE_WIDTH  = 0.10f;
+  static constexpr float PROJECTILE_DEPTH  = 1.00f;
   static constexpr float PROJECTILE_RADIUS = PROJECTILE_WIDTH * 0.5f;
   static constexpr float PROJECTILE_TTL = 3.0f;
   static unsigned int projectileCount;
