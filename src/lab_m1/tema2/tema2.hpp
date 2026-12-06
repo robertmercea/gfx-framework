@@ -46,8 +46,11 @@ private:
   void RenderScene(float deltaTime, properties::RenderContext ctx);
   void GenerateParticleExplosion(const glm::vec3 &origin);
   void CleanupFaded();
+  void CustomCameraUpdate(float deltaTime, int mods);
+  void CustomCameraOnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY);
 
 protected:
+  bool isSpectatorMode = false;
   entities::Spaceship *spaceship;
   std::vector<entities::Planet*> planets;
   std::vector<entities::Asteroid*> asteroids;

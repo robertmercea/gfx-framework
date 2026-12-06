@@ -12,6 +12,7 @@
 #include "tema2/utils/random/random.hpp"
 #include "tema2/utils/versors/versors.hpp"
 #include <algorithm>
+#include <iostream>
 #include <string>
 
 using namespace std;
@@ -76,10 +77,16 @@ void Tema2::Update(float deltaTimeSeconds) {
     }
   }
 
-  // asteroid and projectile collision
+  if (!isSpectatorMode) {
+    spaceship->render(RenderByName, defaultContext);
+    spaceship->update(deltaTimeSeconds);
+  }
 
-  spaceship->render(RenderByName, defaultContext);
-  spaceship->update(deltaTimeSeconds);
+  if (!isSpectatorMode && spaceship->isDead()) {
+    isSpectatorMode = true;
+    GetSceneCamera()->SetRotation(glm::vec3(0));
+    objects.erase(std::find(objects.begin(), objects.end(), spaceship));
+  }
 
   RenderScene(deltaTimeSeconds, defaultContext);
   ExplodeAsteroids();
@@ -113,11 +120,15 @@ void Tema2::RenderMesh(Mesh *mesh, Shader *shader,
  */
 
 void Tema2::OnInputUpdate(float deltaTime, int mods) {
-  UpdateShipAndCamera(deltaTime, mods); 
+  if (isSpectatorMode) {
+    CustomCameraUpdate(deltaTime, mods);
+  } else {
+    UpdateShipAndCamera(deltaTime, mods); 
+  }
 }
 
 void Tema2::OnKeyPress(int key, int mods) {
-  if (key == GLFW_KEY_SPACE) {
+  if (!isSpectatorMode && key == GLFW_KEY_SPACE) {
     auto shipPos = spaceship->getPosition();
     auto shipDir = spaceship->getForward();
     auto up = spaceship->getUp();
@@ -126,12 +137,22 @@ void Tema2::OnKeyPress(int key, int mods) {
     entities::Projectile *projectile = new entities::Projectile(projOrigin, up, shipDir * 20.0f);
     projectiles.push_back(projectile);
   }
+
+  if (isSpectatorMode && key == GLFW_KEY_R) {
+    isSpectatorMode = false;
+    spaceship->revive();
+    objects.push_back(spaceship);
+  }
 }
 
 void Tema2::OnKeyRelease(int key, int mods) {}
 
 void Tema2::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
-  spaceship->onMouseMove(window, mouseX, mouseY, deltaX, deltaY);
+  if (isSpectatorMode) {
+    CustomCameraOnMouseMove(mouseX, mouseY, deltaX, deltaY);
+  } else {
+    spaceship->onMouseMove(window, mouseX, mouseY, deltaX, deltaY);
+  }
 }
 
 void Tema2::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {}
@@ -483,5 +504,38 @@ void Tema2::RenderScene(float deltaTime, properties::RenderContext ctx) {
       p->render(RenderByName, ctx);
     }
   }
+}
+
+// because i dont want rmb.
+void Tema2::CustomCameraUpdate(float deltaTime, int mods) {
+  auto camera = GetSceneCamera();
+  float speed = 20.0f * deltaTime;
+
+  if (window->GetSpecialKeyState() & GLFW_MOD_SHIFT) {
+    speed *= 2.0f;
+  }
+
+  glm::mat4 camWorld = glm::inverse(camera->GetViewMatrix());
+  glm::vec3 right   =  glm::vec3(camWorld[0]);
+  glm::vec3 up      =  glm::vec3(camWorld[1]);
+  glm::vec3 forward = -glm::vec3(camWorld[2]);
+  glm::vec3 pos     =  glm::vec3(camWorld[3]);
+
+  if (window->KeyHold(GLFW_KEY_W)) pos += forward * speed;
+  if (window->KeyHold(GLFW_KEY_S)) pos -= forward * speed;
+  if (window->KeyHold(GLFW_KEY_D)) pos += right * speed;
+  if (window->KeyHold(GLFW_KEY_A)) pos -= right * speed;
+  if (window->KeyHold(GLFW_KEY_E)) pos += up * speed;
+  if (window->KeyHold(GLFW_KEY_Q)) pos -= up * speed;
+
+  camera->SetPosition(pos);
+  camera->Update();
+}
+
+void Tema2::CustomCameraOnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
+  auto camera = GetSceneCamera();
+  camera->RotateOY(-(float)deltaX);
+  camera->RotateOX(-(float)deltaY);
+  camera->Update();
 }
 
