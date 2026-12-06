@@ -82,28 +82,39 @@ void Spaceship::render(const RenderFunction &renderFunc,
 
 void Spaceship::handleCollision(const WorldObject &other) {
   // get the part that actually collided
-  const auto collisionComponent = getCollisionObject(&other);
-  if (!collisionComponent) {
+  const auto myPart = getCollisionObject(&other);
+  if (!myPart) {
     canTakeDamage = invincibilityTime <= 0.0f;
     return;
   }
 
-  // C1 - C2
-  glm::vec3 collisionVector = other.getPosition() - collisionComponent->getPosition();
-  // versor of C1 - C2
-  glm::vec3 collisionDirection = glm::normalize(collisionVector);
+  const WorldObject *otherPart = other.getComponents().empty()
+                                     ? &other
+                                     : other.getCollisionObject(myPart);
+  if (!otherPart) {
+    otherPart = &other;
+  }
 
+  // C1 - C2
+  glm::vec3 collisionVector = otherPart->getPosition() - myPart->getPosition();
+  float dist = glm::length(collisionVector);
+  if (dist <= 0.0001f) {
+    return;
+  }
+
+  // versor of C1 - C2
+  glm::vec3 collisionDirection = collisionVector / dist;
 
   // r1 /\ r2 = r1 + r2 - ||C1 - C2||
-  float intersectionLength = collisionComponent->getBoundingRadius() +
-                             other.getBoundingRadius() -
-                             glm::length(collisionVector);
+  float intersectionLength = myPart->getBoundingRadius() +
+                             otherPart->getBoundingRadius() - dist;
 
   // because fuck floating point math
-  float marginOfError = intersectionLength * 0.01f;
+  float marginOfError = std::max(intersectionLength * 0.05f, 0.02f);
 
   // move self away in the opposite direction of the collision
-  setPosition(getPosition() - collisionDirection * (intersectionLength + marginOfError));
+  setPosition(getPosition() -
+              collisionDirection * (intersectionLength + marginOfError));
 
   // deal damage
   float damageAmount = getDamageAmount(other);

@@ -96,27 +96,46 @@ void Boid::render(const RenderFunction &renderFunc,
 }
 
 void Boid::handleCollision(const WorldObject &other) {
-  const auto collisionComponent = getCollisionObject(&other);
-  if (!collisionComponent) {
+  const auto myPart = getCollisionObject(&other);
+  if (!myPart) {
     return;
   }
 
-  glm::vec3 collisionVector =
-      other.getPosition() - collisionComponent->getPosition();
+  const WorldObject *otherPart = other.getComponents().empty()
+                                     ? &other
+                                     : other.getCollisionObject(myPart);
+  if (!otherPart) {
+    otherPart = &other;
+  }
+
+  glm::vec3 collisionVector = otherPart->getPosition() - myPart->getPosition();
   float dist = glm::length(collisionVector);
-  if (dist <= 0.0f) {
+  if (dist <= 0.0001f) {
     return;
   }
 
   glm::vec3 collisionDirection = collisionVector / dist;
-  float intersectionLength = collisionComponent->getBoundingRadius() +
-                             other.getBoundingRadius() - dist;
-  float marginOfError = intersectionLength * 0.01f;
+  float intersectionLength = myPart->getBoundingRadius() +
+                             otherPart->getBoundingRadius() - dist;
+  float marginOfError = std::max(intersectionLength * 0.05f, 0.02f);
 
   setPosition(getPosition() -
               collisionDirection * (intersectionLength + marginOfError));
-  startFading();
-}
 
+  if (other.getName().find("projectile") != std::string::npos) {
+    startFading();
+  }
+
+  // Ricochet away from the object and align nose (-Z) with the new velocity
+  glm::vec3 newVel = glm::length(getVelocity()) * -collisionDirection;
+  setVelocity(newVel);
+
+  if (glm::length(newVel) > 0.0f) {
+    glm::vec3 dir = glm::normalize(newVel);
+    float yaw = std::atan2(-dir.x, -dir.z);
+    float pitch = std::asin(glm::clamp(dir.y, -1.0f, 1.0f));
+    setRotation(glm::vec3(pitch, yaw, 0.0f));
+  }
+}
 } // namespace entities
 } // namespace tema2
