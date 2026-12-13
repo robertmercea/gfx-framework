@@ -48,6 +48,7 @@ public:
   void setPosition(const glm::vec3 &position);
   void setScale(const glm::vec3 &scale);
   void setRotation(const glm::vec3 &radians);
+  void setRotation(const glm::quat &quaternion);
 
   void scale(float amount);
   void scale(float scaleX, float scaleY, float scaleZ);

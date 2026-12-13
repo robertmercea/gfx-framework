@@ -1,10 +1,11 @@
 #include "boid.hpp"
+#include "glm/ext/quaternion_trigonometric.hpp"
 #include "glm/geometric.hpp"
+#include "glm/gtx/quaternion.hpp"
 #include "tema2/entities/spaceship/body/body.hpp"
 #include "tema2/entities/spaceship/cockpit/cockpit.hpp"
 #include "tema2/entities/spaceship/thruster/thruster.hpp"
 #include "tema2/entities/spaceship/wing/wing.hpp"
-#include <cmath>
 
 namespace tema2 {
 namespace entities {
@@ -61,12 +62,8 @@ Boid::Boid(const glm::vec3 &origin, const glm::vec3 &velocity)
 
   // align the boid's forward axis (-Z) with its velocity vector before moving
   // to origin
-  if (glm::length(velocity) > 0.0f) {
-    glm::vec3 dir = glm::normalize(velocity);
-    float yaw = std::atan2(-dir.x, -dir.z);
-    float pitch = std::asin(glm::clamp(dir.y, -1.0f, 1.0f));
-    setRotation(glm::vec3(pitch, yaw, 0.0f));
-  }
+  setRotation(glm::rotation(glm::vec3(0.0f, 0.0f, -1.0f),
+                            glm::normalize(velocity)));
 
   // setPosition propagates the world position and rotated offsets to all
   // components
@@ -101,9 +98,8 @@ void Boid::handleCollision(const WorldObject &other) {
     return;
   }
 
-  const WorldObject *otherPart = other.getComponents().empty()
-                                     ? &other
-                                     : other.getCollisionObject(myPart);
+  const WorldObject *otherPart =
+      other.getComponents().empty() ? &other : other.getCollisionObject(myPart);
   if (!otherPart) {
     otherPart = &other;
   }
@@ -115,8 +111,8 @@ void Boid::handleCollision(const WorldObject &other) {
   }
 
   glm::vec3 collisionDirection = collisionVector / dist;
-  float intersectionLength = myPart->getBoundingRadius() +
-                             otherPart->getBoundingRadius() - dist;
+  float intersectionLength =
+      myPart->getBoundingRadius() + otherPart->getBoundingRadius() - dist;
   float marginOfError = std::max(intersectionLength * 0.05f, 0.02f);
 
   setPosition(getPosition() -
@@ -130,12 +126,9 @@ void Boid::handleCollision(const WorldObject &other) {
   glm::vec3 newVel = glm::length(getVelocity()) * -collisionDirection;
   setVelocity(newVel);
 
-  if (glm::length(newVel) > 0.0f) {
-    glm::vec3 dir = glm::normalize(newVel);
-    float yaw = std::atan2(-dir.x, -dir.z);
-    float pitch = std::asin(glm::clamp(dir.y, -1.0f, 1.0f));
-    setRotation(glm::vec3(pitch, yaw, 0.0f));
-  }
+  // align with velocity
+  setRotation(glm::rotation(glm::vec3(0.0f, 0.0f, -1.0f),
+                            glm::normalize(getVelocity())));
 }
 } // namespace entities
 } // namespace tema2

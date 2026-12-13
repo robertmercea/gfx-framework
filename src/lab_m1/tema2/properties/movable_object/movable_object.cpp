@@ -1,4 +1,5 @@
 #include "movable_object.hpp"
+#include "glm/gtx/quaternion.hpp"
 #include "tema2/properties/world_object/world_object.hpp"
 #include "tema2/utils/world/world.hpp"
 
@@ -28,12 +29,7 @@ void MovableObject::move(float deltaTime) {
   setPosition(clampedPos + _velocity * deltaTime);
 
   // realign with velocity
-  if (glm::length(_velocity) > 0.0f) {
-    glm::vec3 dir = glm::normalize(_velocity);
-    float yaw = std::atan2(-dir.x, -dir.z);
-    float pitch = std::asin(glm::clamp(dir.y, -1.0f, 1.0f));
-    setRotation(glm::vec3(pitch, yaw, 0.0f));
-  }
+  setRotation(glm::rotation(glm::vec3(0.0f, 0.0f, -1.0f), glm::normalize(getVelocity())));
 }
 
 void MovableObject::setVelocity(const glm::vec3 &velocity) {

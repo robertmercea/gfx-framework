@@ -1,4 +1,5 @@
 #include "world_object.hpp"
+#include "glm/ext/quaternion_common.hpp"
 #include "glm/ext/quaternion_trigonometric.hpp"
 #include "glm/geometric.hpp"
 #include "glm/gtc/quaternion.hpp"
@@ -55,6 +56,20 @@ void WorldObject::setRotation(const glm::vec3 &radians) {
     }
   }
 }
+void WorldObject::setRotation(const glm::quat &quaternion) {
+  auto newRotation = glm::normalize(quaternion);
+
+  // qs' = qr' * conj(qr) * qs
+  auto childRotation = glm::normalize(newRotation * glm::conjugate(_rotation));
+
+  _rotation = newRotation;
+  _dirty = true;
+
+  for (const auto &c : _components) {
+    c->applyParentRotation(getPosition(), childRotation);
+  }
+}
+
 
 void WorldObject::scale(float amount) {
   _scale *= amount;
