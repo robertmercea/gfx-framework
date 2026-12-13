@@ -103,7 +103,7 @@ void Tema2::Update(float deltaTimeSeconds) {
 }
 
 void Tema2::FrameEnd() {
-  DrawCoordinateSystem();
+  // DrawCoordinateSystem();
 }
 
 void Tema2::RenderMesh(Mesh *mesh, Shader *shader,
@@ -220,7 +220,7 @@ void Tema2:: InitPrimitives() {
 }
 
 void Tema2::InitPlanets() {
-  // Sun (center of system)
+  // Sun
   auto *sun = new entities::Planet(8.0f, glm::vec3(5.0f, 7.0f, 2.0f), "sun",
                                    glm::vec3(1.0f, 0.8f, 0.1f), nullptr, "Sun");
   planets.push_back(sun);
@@ -229,138 +229,136 @@ void Tema2::InitPlanets() {
   const glm::vec3 sunPos = sun->getPosition();
 
   // Mercury + Mariner
-  auto *mercury = new entities::Planet(0.8f, sunPos + glm::vec3(14.0f, 0.0f, 0.0f), "planet_mercury",
+  auto *mercury = new entities::Planet(2.0f, sunPos + glm::vec3(18.0f, 0.0f, 0.0f), "planet_mercury",
                                        glm::vec3(0.65f, 0.62f, 0.6f), sun, "Mercury");
   mercury->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 1.2f);
   planets.push_back(mercury);
   objects.push_back(mercury);
 
   glm::vec3 marinerAxis = glm::normalize(glm::vec3(0.5f, 0.85f, 0.0f));
-  glm::vec3 marinerOffset = glm::vec3(0.0f, 0.0f, 2.0f);
-  auto *mariner = new entities::Planet(0.2f, mercury->getPosition() + marinerOffset, "planet_mariner",
+  glm::vec3 marinerOffset = glm::vec3(0.0f, 0.0f, 3.6f);
+  auto *mariner = new entities::Planet(0.6f, mercury->getPosition() + marinerOffset, "planet_mariner",
                                        glm::vec3(0.8f, 0.8f, 0.8f), mercury, "GenericPlanet");
   mariner->setOrbitPlane(marinerAxis, 3.5f);
   planets.push_back(mariner);
   objects.push_back(mariner);
 
-  // Venus + Neith (historical hypothetical moon of Venus)
-  auto *venus = new entities::Planet(1.4f, sunPos + glm::vec3(22.0f, 0.0f, 0.0f), "planet_venus",
+  // Venus + Neith
+  auto *venus = new entities::Planet(2.5f, sunPos + glm::vec3(29.0f, 0.0f, 0.0f), "planet_venus",
                                      glm::vec3(0.9f, 0.75f, 0.45f), sun, "GenericPlanet");
   venus->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.95f);
   planets.push_back(venus);
   objects.push_back(venus);
 
   glm::vec3 neithAxis = glm::normalize(glm::vec3(0.0f, 0.9f, 0.4f));
-  glm::vec3 neithOffset = glm::vec3(2.5f, 0.0f, 0.0f);
-  auto *neith = new entities::Planet(0.25f, venus->getPosition() + neithOffset, "planet_neith",
+  glm::vec3 neithOffset = glm::vec3(4.3f, 0.0f, 0.0f);
+  auto *neith = new entities::Planet(0.7f, venus->getPosition() + neithOffset, "planet_neith",
                                      glm::vec3(0.85f, 0.8f, 0.7f), venus, "GenericPlanet");
   neith->setOrbitPlane(neithAxis, 3.0f);
   planets.push_back(neith);
   objects.push_back(neith);
 
   // Earth + Moon
-  auto *earth = new entities::Planet(1.6f, sunPos + glm::vec3(32.0f, 0.0f, 0.0f), "planet_earth",
+  auto *earth = new entities::Planet(2.6f, sunPos + glm::vec3(42.0f, 0.0f, 0.0f), "planet_earth",
                                      glm::vec3(0.2f, 0.5f, 0.95f), sun, "Earth");
   earth->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.75f);
   planets.push_back(earth);
   objects.push_back(earth);
 
   glm::vec3 moonAxis = glm::normalize(glm::vec3(0.09f, 0.996f, 0.0f));
-  glm::vec3 moonOffset = glm::vec3(0.0f, 0.0f, 3.0f);
-  auto *moon = new entities::Planet(0.42f, earth->getPosition() + moonOffset, "planet_moon",
+  glm::vec3 moonOffset = glm::vec3(0.0f, 0.0f, 5.5f);
+  auto *moon = new entities::Planet(1.55f, earth->getPosition() + moonOffset, "planet_moon",
                                     glm::vec3(0.8f, 0.8f, 0.82f), earth, "GenericPlanet");
   moon->setOrbitPlane(moonAxis, 2.8f);
   planets.push_back(moon);
   objects.push_back(moon);
 
   // Mars + Phobos & Deimos
-  auto *mars = new entities::Planet(1.2f, sunPos + glm::vec3(42.0f, 0.0f, 0.0f), "planet_mars",
+  auto *mars = new entities::Planet(2.2f, sunPos + glm::vec3(56.0f, 0.0f, 0.0f), "planet_mars",
                                     glm::vec3(0.88f, 0.32f, 0.2f), sun, "GenericPlanet");
   mars->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.6f);
   planets.push_back(mars);
   objects.push_back(mars);
 
   glm::vec3 phobosAxis = glm::normalize(glm::vec3(0.15f, 0.98f, 0.0f));
-  glm::vec3 phobosOffset = glm::vec3(0.0f, 0.0f, 2.2f);
-  auto *phobos = new entities::Planet(0.22f, mars->getPosition() + phobosOffset, "planet_phobos",
+  glm::vec3 phobosOffset = glm::vec3(0.0f, 0.0f, 3.8f);
+  auto *phobos = new entities::Planet(0.55f, mars->getPosition() + phobosOffset, "planet_phobos",
                                       glm::vec3(0.6f, 0.55f, 0.5f), mars, "GenericPlanet");
   phobos->setOrbitPlane(phobosAxis, 3.4f);
   planets.push_back(phobos);
   objects.push_back(phobos);
 
   glm::vec3 deimosAxis = glm::normalize(glm::vec3(0.0f, 0.95f, -0.3f));
-  glm::vec3 deimosOffset = glm::vec3(3.3f, 0.0f, 0.0f);
-  auto *deimos = new entities::Planet(0.18f, mars->getPosition() + deimosOffset, "planet_deimos",
+  glm::vec3 deimosOffset = glm::vec3(5.6f, 0.0f, 0.0f);
+  auto *deimos = new entities::Planet(0.5f, mars->getPosition() + deimosOffset, "planet_deimos",
                                       glm::vec3(0.7f, 0.65f, 0.6f), mars, "GenericPlanet");
   deimos->setOrbitPlane(deimosAxis, 2.4f);
   planets.push_back(deimos);
   objects.push_back(deimos);
 
-  // Jupiter + Io & Europa
-  auto *jupiter = new entities::Planet(3.6f, sunPos + glm::vec3(58.0f, 0.0f, 0.0f), "planet_jupiter",
+  // Jupiter + Io  & Europa
+  auto *jupiter = new entities::Planet(6.0f, sunPos + glm::vec3(78.0f, 0.0f, 0.0f), "planet_jupiter",
                                        glm::vec3(0.85f, 0.65f, 0.45f), sun, "GenericPlanet");
   jupiter->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.4f);
   planets.push_back(jupiter);
   objects.push_back(jupiter);
 
   glm::vec3 ioAxis = glm::normalize(glm::vec3(0.0f, 1.0f, 0.0f));
-  glm::vec3 ioOffset = glm::vec3(5.2f, 0.0f, 0.0f);
-  auto *io = new entities::Planet(0.45f, jupiter->getPosition() + ioOffset, "planet_io",
+  glm::vec3 ioOffset = glm::vec3(9.2f, 0.0f, 0.0f);
+  auto *io = new entities::Planet(1.65f, jupiter->getPosition() + ioOffset, "planet_io",
                                   glm::vec3(0.95f, 0.85f, 0.25f), jupiter, "GenericPlanet");
   io->setOrbitPlane(ioAxis, 2.6f);
   planets.push_back(io);
   objects.push_back(io);
 
   glm::vec3 europaAxis = glm::normalize(glm::vec3(0.2f, 0.98f, 0.0f));
-  glm::vec3 europaOffset = glm::vec3(0.0f, 0.0f, 7.0f);
-  auto *europa = new entities::Planet(0.4f, jupiter->getPosition() + europaOffset, "planet_europa",
+  glm::vec3 europaOffset = glm::vec3(0.0f, 0.0f, 13.0f);
+  auto *europa = new entities::Planet(1.4f, jupiter->getPosition() + europaOffset, "planet_europa",
                                       glm::vec3(0.85f, 0.82f, 0.78f), jupiter, "GenericPlanet");
   europa->setOrbitPlane(europaAxis, 2.0f);
   planets.push_back(europa);
   objects.push_back(europa);
 
   // Saturn + Titan
-  auto *saturn = new entities::Planet(3.0f, sunPos + glm::vec3(76.0f, 0.0f, 0.0f), "planet_saturn",
+  auto *saturn = new entities::Planet(5.2f, sunPos + glm::vec3(104.0f, 0.0f, 0.0f), "planet_saturn",
                                       glm::vec3(0.92f, 0.82f, 0.55f), sun, "GenericPlanet");
   saturn->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.3f);
   planets.push_back(saturn);
   objects.push_back(saturn);
 
   glm::vec3 titanAxis = glm::normalize(glm::vec3(0.0f, 0.9f, 0.43f));
-  glm::vec3 titanOffset = glm::vec3(5.2f, 0.0f, 0.0f);
-  auto *titan = new entities::Planet(0.55f, saturn->getPosition() + titanOffset, "planet_titan",
+  glm::vec3 titanOffset = glm::vec3(9.0f, 0.0f, 0.0f);
+  auto *titan = new entities::Planet(2.1f, saturn->getPosition() + titanOffset, "planet_titan",
                                      glm::vec3(0.9f, 0.65f, 0.3f), saturn, "GenericPlanet");
   titan->setOrbitPlane(titanAxis, 2.1f);
   planets.push_back(titan);
   objects.push_back(titan);
 
   // Uranus + Titania
-  auto *uranus = new entities::Planet(2.2f, sunPos + glm::vec3(92.0f, 0.0f, 0.0f), "planet_uranus",
+  auto *uranus = new entities::Planet(4.2f, sunPos + glm::vec3(126.0f, 0.0f, 0.0f), "planet_uranus",
                                       glm::vec3(0.45f, 0.85f, 0.92f), sun, "GenericPlanet");
   uranus->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.22f);
   planets.push_back(uranus);
   objects.push_back(uranus);
 
-  // Titania has a nearly vertical (98-degree) orbit matching Uranus's axial tilt
   glm::vec3 titaniaAxis = glm::normalize(glm::vec3(0.99f, -0.14f, 0.0f));
-  glm::vec3 titaniaOffset = glm::vec3(0.0f, 0.0f, 3.8f);
-  auto *titania = new entities::Planet(0.38f, uranus->getPosition() + titaniaOffset, "planet_titania",
+  glm::vec3 titaniaOffset = glm::vec3(0.0f, 0.0f, 6.8f);
+  auto *titania = new entities::Planet(0.95f, uranus->getPosition() + titaniaOffset, "planet_titania",
                                        glm::vec3(0.75f, 0.78f, 0.8f), uranus, "GenericPlanet");
   titania->setOrbitPlane(titaniaAxis, 2.2f);
   planets.push_back(titania);
   objects.push_back(titania);
 
   // Neptune + Triton
-  auto *neptune = new entities::Planet(2.1f, sunPos + glm::vec3(106.0f, 0.0f, 0.0f), "planet_neptune",
+  auto *neptune = new entities::Planet(4.0f, sunPos + glm::vec3(145.0f, 0.0f, 0.0f), "planet_neptune",
                                        glm::vec3(0.22f, 0.35f, 0.88f), sun, "GenericPlanet");
   neptune->setOrbitPlane(glm::vec3(0.0f, 1.0f, 0.0f), 0.16f);
   planets.push_back(neptune);
   objects.push_back(neptune);
 
-  // Triton has a tilted, retrograde orbit (negative angular velocity)
   glm::vec3 tritonAxis = glm::normalize(glm::vec3(0.4f, 0.91f, 0.0f));
-  glm::vec3 tritonOffset = glm::vec3(0.0f, 0.0f, 3.6f);
-  auto *triton = new entities::Planet(0.42f, neptune->getPosition() + tritonOffset, "planet_triton",
+  glm::vec3 tritonOffset = glm::vec3(0.0f, 0.0f, 6.8f);
+  auto *triton = new entities::Planet(1.25f, neptune->getPosition() + tritonOffset, "planet_triton",
                                       glm::vec3(0.82f, 0.72f, 0.75f), neptune, "GenericPlanet");
   triton->setOrbitPlane(tritonAxis, -2.3f);
   planets.push_back(triton);
