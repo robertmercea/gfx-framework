@@ -50,6 +50,7 @@ void Tema2::Init() {
   camera->SetPosition(glm::vec3(0, 2, 3.5f));
 
   spaceship = new entities::Spaceship();
+  spaceship->setPosition(glm::vec3(5.0f, 0.0f, 20.0f));
   objects.push_back(spaceship);
 
   healthbar = new entities::Healthbar();
@@ -221,7 +222,7 @@ void Tema2:: InitPrimitives() {
 
 void Tema2::InitPlanets() {
   // Sun
-  auto *sun = new entities::Planet(8.0f, glm::vec3(5.0f, 7.0f, 2.0f), "sun",
+  auto *sun = new entities::Planet(8.0f, glm::vec3(0.0f, 0.0f, 0.0f), "sun",
                                    glm::vec3(1.0f, 0.8f, 0.1f), nullptr, "Sun");
   planets.push_back(sun);
   objects.push_back(sun);
